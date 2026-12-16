@@ -10,6 +10,18 @@
     },
     "plugins": [
       [
+        "expo-splash-screen",
+        {
+          "image": "./assets/loading-mark.png",
+          "imageWidth": 72,
+          "backgroundColor": "#000000",
+          "dark": {
+            "image": "./assets/loading-mark.png",
+            "backgroundColor": "#000000"
+          }
+        }
+      ],
+      [
         "expo-navigation-bar",
         {
           "hidden": true
