@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Meu Mundo",
+    "slug": "meu-mundo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "androidStatusBar": {
+      "hidden": true
+    },
+    "plugins": [
+      [
+        "expo-navigation-bar",
+        {
+          "hidden": true
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.example.meumundo"
+    }
+  }
+}
