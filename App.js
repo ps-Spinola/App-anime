@@ -7,10 +7,10 @@ import styles from './styles/appStyles';
 
 export default function App() {
   return (
-    <View style={styles.screen}>
+    <View style={styles.fundo}>
       <StatusBar hidden />
       <NavigationBar hidden />
-      <PixelWorld />
+      
       <HomeContent />
     </View>
   );
