@@ -14,12 +14,7 @@ const styles = StyleSheet.create({
   title: { color: '#FFFFFF', fontSize: 38, lineHeight: 44, fontWeight: '800', textAlign: 'center' },
   subtitle: { color: '#E5E9E8', fontSize: 16, textAlign: 'center', marginTop: 12 },
   fundo: { flex: 1, backgroundColor: '#000000' },
-  loadingScreen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#000000',
-  },
+  loadingIndicator: { marginTop: 28 },
 });
 
 export default styles;

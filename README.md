@@ -10,5 +10,5 @@ Base de aplicativo React Native usando Expo. A tela inicial tem uma paisagem vet
 
 O app usa `react-native-svg` para desenhar a paisagem e não depende de uma imagem remota.
 
-Ao iniciar, o app mostra um indicador genérico sobre fundo preto. O Expo Go usa a própria abertura e não exibe a tela nativa configurada pelo projeto; use `npm run android` para gerar/instalar o app nativo com a abertura preta e sem texto.
+Ao iniciar, o app mostra a tela principal junto com um indicador genérico de carregamento por um breve instante. O Expo Go usa a própria abertura e não exibe a tela nativa configurada pelo projeto; use `npm run android` para gerar/instalar o app nativo com a abertura preta e sem texto.
 
