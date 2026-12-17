@@ -13,7 +13,7 @@ export default function App() {
 
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
-    const timer = setTimeout(() => setIsLoading(false), 1800);
+    const timer = setTimeout(() => setIsLoading(false), 700);
     return () => clearTimeout(timer);
   }, []);
 
