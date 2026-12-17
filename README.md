@@ -1,4 +1,4 @@
-# Meu Mundo
+# Animes World
 
 Base de aplicativo React Native usando Expo. A tela inicial tem uma paisagem vetorial original em estilo pixelado como plano de fundo.
 
