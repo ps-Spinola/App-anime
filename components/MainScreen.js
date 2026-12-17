@@ -39,11 +39,12 @@ function Poster({ color, mark }) {
 
 export default function MainScreen() {
   const [category, setCategory] = useState('Tudo');
-  const [saved, setSaved] = useState(null);
+  const [saved, setSaved] = useState([]);
   const [tab, setTab] = useState('Início');
   const [search, setSearch] = useState('');
   const filteredCatalog = catalog.filter((item) => `${item.title} ${item.genre}`.toLowerCase().includes(search.trim().toLowerCase()));
-  const savedAnime = catalog.find((item) => item.title === saved) || null;
+  const savedAnime = catalog.filter((item) => saved.includes(item.title));
+  const toggleSaved = (title) => setSaved((current) => current.includes(title) ? current.filter((item) => item !== title) : [...current, title]);
 
   return (
     <View style={styles.screen}>
@@ -73,8 +74,8 @@ export default function MainScreen() {
             <View style={styles.pill}><Text style={styles.pillText}>DESTAQUE DA SEMANA</Text></View>
             <Text style={styles.featureTitle}>A lenda{ '\n' }das estrelas</Text>
             <Text style={styles.featureDescription}>Uma jornada extraordinária espera por você.</Text>
-            <Pressable accessibilityRole="button" onPress={() => setSaved(saved === catalog[0].title ? null : catalog[0].title)} style={styles.featureButton}>
-              <Text style={styles.featureButtonText}>{saved ? '✓  Na sua lista' : '＋  Adicionar à lista'}</Text>
+            <Pressable accessibilityRole="button" onPress={() => toggleSaved(catalog[0].title)} style={styles.featureButton}>
+              <Text style={styles.featureButtonText}>{saved.includes(catalog[0].title) ? '✓  Na sua lista' : '＋  Adicionar à lista'}</Text>
             </Pressable>
           </View>
           <Svg style={styles.featureArt} width="170" height="220" viewBox="0 0 170 220" fill="none">
@@ -124,13 +125,13 @@ export default function MainScreen() {
         {filteredCatalog.length ? <View style={styles.searchResults}>{filteredCatalog.map((item) => <View key={item.title} style={styles.resultCard}>
           <View style={styles.resultPoster}><Poster color={item.color} mark={item.mark} /></View>
           <View style={styles.resultInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text></View>
-          <Pressable accessibilityRole="button" accessibilityLabel={saved === item.title ? 'Remover da minha lista' : 'Adicionar à minha lista'} onPress={() => setSaved(saved === item.title ? null : item.title)} style={styles.resultSave}><Text style={styles.resultSaveText}>{saved === item.title ? '✓' : '+'}</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(item.title) ? 'Remover da minha lista' : 'Adicionar à minha lista'} onPress={() => toggleSaved(item.title)} style={styles.resultSave}><Text style={styles.resultSaveText}>{saved.includes(item.title) ? '✓' : '+'}</Text></Pressable>
         </View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>⌕</Text><Text style={styles.emptyTitle}>Nada por aqui ainda</Text><Text style={styles.emptyDescription}>Tente buscar por outro título ou gênero.</Text></View>}
       </ScrollView> : <ScrollView contentContainerStyle={styles.subPage} showsVerticalScrollIndicator={false}>
         <Text style={styles.pageEyebrow}>SEUS FAVORITOS, SEMPRE À MÃO</Text>
         <Text style={styles.pageTitle}>Minha lista</Text>
         <Text style={styles.pageDescription}>Animes que você quer acompanhar.</Text>
-        {savedAnime ? <View style={styles.listEntry}><View style={styles.listPoster}><Poster color={savedAnime.color} mark={savedAnime.mark} /></View><View style={styles.listInfo}><Text style={styles.pickTitle}>{savedAnime.title}</Text><Text style={styles.resultGenre}>{savedAnime.genre}</Text><Text style={styles.savedLabel}>SALVO NA SUA LISTA</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Remover da minha lista" onPress={() => setSaved(false)} style={styles.removeButton}><Text style={styles.removeButtonText}>×</Text></Pressable></View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>♡</Text><Text style={styles.emptyTitle}>Sua lista começa aqui</Text><Text style={styles.emptyDescription}>Adicione os animes que quer assistir e eles vão aparecer aqui.</Text><Pressable accessibilityRole="button" onPress={() => setTab('Buscar')} style={styles.browseButton}><Text style={styles.browseButtonText}>Explorar animes</Text></Pressable></View>}
+        {savedAnime.length ? <View style={styles.savedEntries}>{savedAnime.map((item) => <View key={item.title} style={styles.listEntry}><View style={styles.listPoster}><Poster color={item.color} mark={item.mark} /></View><View style={styles.listInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text><Text style={styles.savedLabel}>SALVO NA SUA LISTA</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Remover da minha lista" onPress={() => toggleSaved(item.title)} style={styles.removeButton}><Text style={styles.removeButtonText}>×</Text></Pressable></View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>♡</Text><Text style={styles.emptyTitle}>Sua lista começa aqui</Text><Text style={styles.emptyDescription}>Adicione os animes que quer assistir e eles vão aparecer aqui.</Text><Pressable accessibilityRole="button" onPress={() => setTab('Buscar')} style={styles.browseButton}><Text style={styles.browseButtonText}>Explorar animes</Text></Pressable></View>}
       </ScrollView>}
 
       <View style={styles.bottomBar}>
@@ -217,6 +218,7 @@ const styles = {
   browseButton: { backgroundColor: '#F6C96B', borderRadius: 12, paddingHorizontal: 17, paddingVertical: 11, marginTop: 19 },
   browseButtonText: { color: '#292338', fontSize: 11, fontWeight: '800' },
   listEntry: { flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 16, backgroundColor: '#1B1A27', borderWidth: 1, borderColor: '#292735', marginTop: 3 },
+  savedEntries: { gap: 12 },
   listPoster: { width: 78, height: 92, borderRadius: 11, overflow: 'hidden' },
   listInfo: { flex: 1, paddingHorizontal: 13 },
   savedLabel: { color: '#85D6A3', fontSize: 8, fontWeight: '800', letterSpacing: .8, marginTop: 12 },
