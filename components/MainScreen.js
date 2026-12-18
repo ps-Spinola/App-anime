@@ -15,7 +15,7 @@ const catalog = [
   { title: 'Um verão para lembrar', genre: 'ROMANCE  ·  12 EPISÓDIOS', color: '#C86C8C', mark: '04' },
   { title: 'Reino do outro lado', genre: 'ISEKAI  ·  24 EPISÓDIOS', color: '#6B8F68', mark: '05' },
 ];
-const searchCategories = ['Tudo', 'Ação', 'Aventura', 'Romance', 'Isekai'];
+const searchCategories = ['Tudo', 'Ação', 'Aventura', 'Fantasia', 'Romance', 'Isekai'];
 const mangaCatalog = [
   { title: 'O jardim das luas', genre: 'FANTASIA  ·  32 CAPÍTULOS', color: '#6B559E', mark: '月' },
   { title: 'Ruas de neon', genre: 'AÇÃO  ·  18 CAPÍTULOS', color: '#D86663', mark: '夜' },
@@ -140,9 +140,12 @@ export default function MainScreen() {
           <TextInput value={search} onChangeText={setSearch} placeholder="Ex.: aventura, fantasia..." placeholderTextColor="#858394" style={styles.searchInput} returnKeyType="search" />
           {search.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Limpar busca" onPress={() => setSearch('')}><Text style={styles.clearSearch}>×</Text></Pressable>}
         </View>
-        <Text style={styles.resultHeading}>CATEGORIAS</Text>
+        <View style={styles.filterHeading}>
+          <Text style={styles.filterTitle}>Filtrar por gênero</Text>
+          <Text style={styles.filterHint}>Escolha uma categoria para refinar os resultados</Text>
+        </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.searchCategories}>
-          {searchCategories.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: searchCategory === item }} onPress={() => setSearchCategory(item)} style={[styles.category, searchCategory === item && styles.categoryActive]}><Text style={[styles.categoryText, searchCategory === item && styles.categoryTextActive]}>{item}</Text></Pressable>)}
+          {searchCategories.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: searchCategory === item }} onPress={() => setSearchCategory(item)} style={[styles.searchFilterChip, searchCategory === item && styles.searchFilterChipActive]}><Text style={[styles.searchFilterText, searchCategory === item && styles.searchFilterTextActive]}>{item}</Text></Pressable>)}
         </ScrollView>
         <Text style={styles.resultHeading}>{search || searchCategory !== 'Tudo' ? `${filteredCatalog.length} resultados` : 'SUGESTÕES PARA VOCÊ'}</Text>
         {filteredCatalog.length ? <View style={styles.searchResults}>{filteredCatalog.map((item) => <View key={item.title} style={styles.resultCard}>
