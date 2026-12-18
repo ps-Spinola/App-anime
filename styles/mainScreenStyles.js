@@ -149,11 +149,6 @@ const styles = StyleSheet.create({
     "right": -12,
     "bottom": -5
   },
-  "featureStars": {
-    "position": "absolute",
-    "right": 20,
-    "top": 18
-  },
   "sectionHeading": {
     "marginTop": 27,
     "marginBottom": 14,
@@ -171,10 +166,6 @@ const styles = StyleSheet.create({
     "color": "#8E8C9D",
     "fontSize": 10,
     "marginTop": 4
-  },
-  "sectionArrow": {
-    "color": "#F6C96B",
-    "fontSize": 19
   },
   "categories": {
     "gap": 8,
@@ -232,20 +223,6 @@ const styles = StyleSheet.create({
     "position": "absolute",
     "left": 0,
     "top": 0
-  },
-  "posterMark": {
-    "color": "#FFF8E6",
-    "fontSize": 35,
-    "fontWeight": "900",
-    "opacity": 0.45,
-    "position": "absolute",
-    "left": 10,
-    "top": 9
-  },
-  "posterStar": {
-    "position": "absolute",
-    "right": 10,
-    "top": 10
   },
   "pickGenre": {
     "color": "#A6A4B5",

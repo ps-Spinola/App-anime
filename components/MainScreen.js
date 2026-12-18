@@ -5,33 +5,25 @@ import styles, { posterColorStyle } from '../styles/mainScreenStyles';
 
 const categories = ['Tudo', 'Ação', 'Fantasia', 'Aventura'];
 const picks = [
-  { title: 'Além do horizonte', genre: 'AVENTURA  ·  24 EPISÓDIOS', color: '#F17E58', mark: '01' },
-  { title: 'Ecos da noite', genre: 'FANTASIA  ·  12 EPISÓDIOS', color: '#7770D8', mark: '02' },
+  { title: 'Além do horizonte', genre: 'AVENTURA  ·  24 EPISÓDIOS', color: '#F17E58' },
+  { title: 'Ecos da noite', genre: 'FANTASIA  ·  12 EPISÓDIOS', color: '#7770D8' },
 ];
 const catalog = [
-  { title: 'A lenda das estrelas', genre: 'FANTASIA  ·  16 EPISÓDIOS', color: '#5555A0', mark: '★' },
+  { title: 'A lenda das estrelas', genre: 'FANTASIA  ·  16 EPISÓDIOS', color: '#5555A0' },
   ...picks,
-  { title: 'Cidade em movimento', genre: 'AÇÃO  ·  12 EPISÓDIOS', color: '#3D9A8D', mark: '03' },
-  { title: 'Um verão para lembrar', genre: 'ROMANCE  ·  12 EPISÓDIOS', color: '#C86C8C', mark: '04' },
-  { title: 'Reino do outro lado', genre: 'ISEKAI  ·  24 EPISÓDIOS', color: '#6B8F68', mark: '05' },
+  { title: 'Cidade em movimento', genre: 'AÇÃO  ·  12 EPISÓDIOS', color: '#3D9A8D' },
+  { title: 'Um verão para lembrar', genre: 'ROMANCE  ·  12 EPISÓDIOS', color: '#C86C8C' },
+  { title: 'Reino do outro lado', genre: 'ISEKAI  ·  24 EPISÓDIOS', color: '#6B8F68' },
 ];
 const searchCategories = ['Tudo', 'Ação', 'Aventura', 'Fantasia', 'Romance', 'Isekai'];
 const mangaCatalog = [
-  { title: 'O jardim das luas', genre: 'FANTASIA  ·  32 CAPÍTULOS', color: '#6B559E', mark: '月' },
-  { title: 'Ruas de neon', genre: 'AÇÃO  ·  18 CAPÍTULOS', color: '#D86663', mark: '夜' },
-  { title: 'Cartas para o verão', genre: 'ROMANCE  ·  24 CAPÍTULOS', color: '#43998D', mark: '夏' },
+  { title: 'O jardim das luas', genre: 'FANTASIA  ·  32 CAPÍTULOS', color: '#6B559E' },
+  { title: 'Ruas de neon', genre: 'AÇÃO  ·  18 CAPÍTULOS', color: '#D86663' },
+  { title: 'Cartas para o verão', genre: 'ROMANCE  ·  24 CAPÍTULOS', color: '#43998D' },
 ];
 const allCatalog = [...catalog, ...mangaCatalog];
 
-function Sparkle({ color = '#F6C96B' }) {
-  return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 2.5 14.4 9.6 21.5 12l-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4L12 2.5Z" fill={color} />
-    </Svg>
-  );
-}
-
-function Poster({ color, mark }) {
+function Poster({ color }) {
   return (
     <View style={[styles.poster, posterColorStyle(color)]}>
       <View style={styles.posterGlow} />
@@ -41,8 +33,6 @@ function Poster({ color, mark }) {
         <Path d="m26 155 34-54 25 36 20-28 38 46H26Z" fill="#25223A" />
         <Path d="M0 160h150v20H0z" fill="#11111D" />
       </Svg>
-      <Text style={styles.posterMark}>{mark}</Text>
-      <View style={styles.posterStar}><Sparkle color="#FFF1C7" /></View>
     </View>
   );
 }
@@ -84,7 +74,6 @@ export default function MainScreen() {
             <Text style={styles.welcomeTitle}>Sua próxima{ '\n' }história começa aqui</Text>
             <Text style={styles.welcomeSubtitle}>Encontre um novo mundo para explorar.</Text>
           </View>
-          <Sparkle />
         </View>
 
         <View style={styles.feature}>
@@ -103,12 +92,10 @@ export default function MainScreen() {
             <Path d="M55 220c4-53 14-78 34-92 18 15 28 46 31 92H55Z" fill="#17172B" />
             <Path d="m77 151 12-28 13 28-13 17-12-17Z" fill="#F0A783" />
           </Svg>
-          <View style={styles.featureStars}><Sparkle color="#FFFFFF" /></View>
         </View>
 
         <View style={styles.sectionHeading}>
           <View><Text style={styles.sectionTitle}>Explore por gênero</Text><Text style={styles.sectionHint}>Qual mundo combina com você?</Text></View>
-          <Text style={styles.sectionArrow}>✦</Text>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories}>
           {categories.map((item) => (
@@ -124,8 +111,8 @@ export default function MainScreen() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cards}>
           {picks.map((item) => (
-            <Pressable key={item.mark} style={styles.pickCard}>
-              <Poster color={item.color} mark={item.mark} />
+            <Pressable key={item.title} style={styles.pickCard}>
+              <Poster color={item.color} />
               <Text style={styles.pickGenre}>{item.genre}</Text>
               <Text style={styles.pickTitle}>{item.title}</Text>
             </Pressable>
@@ -149,7 +136,7 @@ export default function MainScreen() {
         </ScrollView>
         <Text style={styles.resultHeading}>{search || searchCategory !== 'Tudo' ? `${filteredCatalog.length} resultados` : 'SUGESTÕES PARA VOCÊ'}</Text>
         {filteredCatalog.length ? <View style={styles.searchResults}>{filteredCatalog.map((item) => <View key={item.title} style={styles.resultCard}>
-          <View style={styles.resultPoster}><Poster color={item.color} mark={item.mark} /></View>
+          <View style={styles.resultPoster}><Poster color={item.color} /></View>
           <View style={styles.resultInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text></View>
           <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(item.title) ? 'Remover da minha lista' : 'Adicionar à minha lista'} onPress={() => toggleSaved(item.title)} style={styles.resultSave}><Text style={styles.resultSaveText}>{saved.includes(item.title) ? '✓' : '+'}</Text></Pressable>
         </View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>⌕</Text><Text style={styles.emptyTitle}>Nada por aqui ainda</Text><Text style={styles.emptyDescription}>Tente buscar por outro título ou gênero.</Text></View>}
@@ -176,7 +163,7 @@ export default function MainScreen() {
         <View style={styles.mangaSearchBox}><Text style={styles.searchIcon}>⌕</Text><TextInput value={mangaSearch} onChangeText={setMangaSearch} placeholder="Buscar mangás..." placeholderTextColor="#858394" style={styles.searchInput} returnKeyType="search" /></View>
         <Text style={styles.resultHeading}>{mangaSearch ? `${filteredManga.length} resultados` : 'PARA LER AGORA'}</Text>
         {filteredManga.length ? <View style={styles.searchResults}>{filteredManga.map((item) => <View key={item.title} style={styles.resultCard}>
-          <View style={styles.resultPoster}><Poster color={item.color} mark={item.mark} /></View>
+          <View style={styles.resultPoster}><Poster color={item.color} /></View>
           <View style={styles.resultInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text><Pressable accessibilityRole="button" onPress={() => setReadingManga(item.title)}><Text style={styles.mangaStatus}>Ler agora  ›</Text></Pressable></View>
           <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(item.title) ? 'Remover da minha lista' : 'Adicionar à minha lista'} onPress={() => toggleSaved(item.title)} style={styles.resultSave}><Text style={styles.resultSaveText}>{saved.includes(item.title) ? '✓' : '+'}</Text></Pressable>
         </View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>⌕</Text><Text style={styles.emptyTitle}>Nenhum mangá encontrado</Text><Text style={styles.emptyDescription}>Experimente buscar por outro título ou gênero.</Text></View>}
@@ -185,7 +172,7 @@ export default function MainScreen() {
         <Text style={styles.pageEyebrow}>SEUS FAVORITOS, SEMPRE À MÃO</Text>
         <Text style={styles.pageTitle}>Minha lista</Text>
         <Text style={styles.pageDescription}>Animes e mangás que você quer acompanhar.</Text>
-        {savedAnime.length ? <View style={styles.savedEntries}>{savedAnime.map((item) => <View key={item.title} style={styles.listEntry}><View style={styles.listPoster}><Poster color={item.color} mark={item.mark} /></View><View style={styles.listInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text><Text style={styles.savedLabel}>SALVO NA SUA LISTA</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Remover da minha lista" onPress={() => toggleSaved(item.title)} style={styles.removeButton}><Text style={styles.removeButtonText}>×</Text></Pressable></View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>♡</Text><Text style={styles.emptyTitle}>Sua lista começa aqui</Text><Text style={styles.emptyDescription}>Adicione os animes que quer assistir e eles vão aparecer aqui.</Text><Pressable accessibilityRole="button" onPress={() => setTab('Buscar')} style={styles.browseButton}><Text style={styles.browseButtonText}>Explorar animes</Text></Pressable></View>}
+        {savedAnime.length ? <View style={styles.savedEntries}>{savedAnime.map((item) => <View key={item.title} style={styles.listEntry}><View style={styles.listPoster}><Poster color={item.color} /></View><View style={styles.listInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text><Text style={styles.savedLabel}>SALVO NA SUA LISTA</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Remover da minha lista" onPress={() => toggleSaved(item.title)} style={styles.removeButton}><Text style={styles.removeButtonText}>×</Text></Pressable></View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>♡</Text><Text style={styles.emptyTitle}>Sua lista começa aqui</Text><Text style={styles.emptyDescription}>Adicione os animes que quer assistir e eles vão aparecer aqui.</Text><Pressable accessibilityRole="button" onPress={() => setTab('Buscar')} style={styles.browseButton}><Text style={styles.browseButtonText}>Explorar animes</Text></Pressable></View>}
       </ScrollView>}
 
       <View style={styles.bottomBar}>
