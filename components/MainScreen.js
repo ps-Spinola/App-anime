@@ -1,5 +1,5 @@
-﻿import React, { useState } from 'react';
-import { Pressable, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
+﻿import React, { useRef, useState } from 'react';
+import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import styles, { posterColorStyle } from '../styles/mainScreenStyles';
 
@@ -15,13 +15,30 @@ const catalog = [
   { title: 'Um verão para lembrar', genre: 'ROMANCE  ·  12 EPISÓDIOS', color: '#C86C8C' },
   { title: 'Reino do outro lado', genre: 'ISEKAI  ·  24 EPISÓDIOS', color: '#6B8F68' },
 ];
-const searchCategories = ['Tudo', 'Ação', 'Aventura', 'Fantasia', 'Romance', 'Isekai'];
+const searchCategories = [
+  'Tudo', 'Ação', 'Artes marciais', 'Avant-garde', 'Aventura', 'Boys Love', 'Carros',
+  'Comédia', 'Cotidiano', 'Demônios', 'Drama', 'Escolar', 'Espaço', 'Esportes',
+  'Fantasia', 'Ficção científica', 'Girls Love', 'Gourmet', 'Harém', 'Histórico',
+  'Infantil', 'Isekai', 'Jogos', 'Josei', 'Magia', 'Mecha', 'Militar', 'Mistério',
+  'Música', 'Paródia', 'Policial', 'Premiados', 'Psicológico', 'Romance', 'Samurai',
+  'Seinen', 'Shoujo', 'Shounen', 'Sobrenatural', 'Superpoderes', 'Suspense', 'Terror',
+  'Thriller', 'Vampiros',
+];
 const mangaCatalog = [
   { title: 'O jardim das luas', genre: 'FANTASIA  ·  32 CAPÍTULOS', color: '#6B559E' },
   { title: 'Ruas de neon', genre: 'AÇÃO  ·  18 CAPÍTULOS', color: '#D86663' },
   { title: 'Cartas para o verão', genre: 'ROMANCE  ·  24 CAPÍTULOS', color: '#43998D' },
 ];
 const allCatalog = [...catalog, ...mangaCatalog];
+
+function normalizeSearchText(value) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
 
 function Poster({ color }) {
   return (
@@ -43,30 +60,36 @@ export default function MainScreen() {
   const [tab, setTab] = useState('Início');
   const [search, setSearch] = useState('');
   const [searchCategory, setSearchCategory] = useState('Tudo');
+  const searchScrollRef = useRef(null);
+  const filterSectionY = useRef(0);
   const [mangaSearch, setMangaSearch] = useState('');
   const [readingManga, setReadingManga] = useState(null);
   const [readerPage, setReaderPage] = useState(1);
   const filteredCatalog = catalog.filter((item) => {
-    const matchesText = `${item.title} ${item.genre}`.toLowerCase().includes(search.trim().toLowerCase());
-    const matchesCategory = searchCategory === 'Tudo' || item.genre.toLowerCase().includes(searchCategory.toLowerCase());
+    const searchableText = normalizeSearchText(`${item.title} ${item.genre}`);
+    const matchesText = searchableText.includes(normalizeSearchText(search));
+    const matchesCategory = searchCategory === 'Tudo'
+      || searchableText.includes(normalizeSearchText(searchCategory));
     return matchesText && matchesCategory;
   });
-  const filteredManga = mangaCatalog.filter((item) => `${item.title} ${item.genre}`.toLowerCase().includes(mangaSearch.trim().toLowerCase()));
+  const filteredManga = mangaCatalog.filter((item) => normalizeSearchText(`${item.title} ${item.genre}`).includes(normalizeSearchText(mangaSearch)));
   const savedAnime = allCatalog.filter((item) => saved.includes(item.title));
+  const homePicks = category === 'Tudo'
+    ? picks
+    : catalog.filter((item) => normalizeSearchText(item.genre).includes(normalizeSearchText(category)));
   const toggleSaved = (title) => setSaved((current) => current.includes(title) ? current.filter((item) => item !== title) : [...current, title]);
 
   return (
     <View style={styles.screen}>
-      <StatusBar hidden />
       {tab === 'Início' ? <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.topbar}>
           <View>
             <Text style={styles.brand}>Animes World<Text style={styles.brandDot}></Text></Text>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Notificações" style={styles.avatar}>
+          <View style={styles.avatar}>
             <Text style={styles.avatarText}>M</Text>
             <View style={styles.onlineDot} />
-          </Pressable>
+          </View>
         </View>
 
         <View style={styles.welcomeRow}>
@@ -107,32 +130,40 @@ export default function MainScreen() {
 
         <View style={styles.sectionHeading}>
           <View><Text style={styles.sectionTitle}>Para descobrir</Text><Text style={styles.sectionHint}>Histórias escolhidas para você</Text></View>
-          <Pressable accessibilityRole="button"><Text style={styles.seeAll}>Ver tudo  ›</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => setTab('Buscar')}><Text style={styles.seeAll}>Ver tudo  ›</Text></Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cards}>
-          {picks.map((item) => (
-            <Pressable key={item.title} style={styles.pickCard}>
+          {homePicks.length ? homePicks.map((item) => (
+            <Pressable key={item.title} style={styles.pickCard} onPress={() => {
+              setSearch(item.title);
+              setSearchCategory('Tudo');
+              setTab('Buscar');
+            }}>
               <Poster color={item.color} />
               <Text style={styles.pickGenre}>{item.genre}</Text>
               <Text style={styles.pickTitle}>{item.title}</Text>
             </Pressable>
-          ))}
+          )) : <Text style={styles.sectionHint}>Nenhum anime encontrado neste gênero.</Text>}
         </ScrollView>
-      </ScrollView> : tab === 'Buscar' ? <ScrollView contentContainerStyle={styles.subPage} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      </ScrollView> : tab === 'Buscar' ? <ScrollView ref={searchScrollRef} contentContainerStyle={styles.subPage} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={styles.pageEyebrow}>DESCUBRA SEU PRÓXIMO MUNDO</Text>
         <Text style={styles.pageTitle}>Buscar animes</Text>
-        <Text style={styles.pageDescription}>Pesquise por título ou gênero.</Text>
+        <Text style={styles.pageDescription}>Pesquise por título ou gênero. Deslize a lista para ver todas as categorias.</Text>
         <View style={styles.searchBox}>
           <Text style={styles.searchIcon}>⌕</Text>
           <TextInput value={search} onChangeText={setSearch} placeholder="Ex.: aventura, fantasia..." placeholderTextColor="#858394" style={styles.searchInput} returnKeyType="search" />
           {search.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Limpar busca" onPress={() => setSearch('')}><Text style={styles.clearSearch}>×</Text></Pressable>}
         </View>
-        <View style={styles.filterHeading}>
+        <View style={styles.filterHeading} onLayout={({ nativeEvent }) => { filterSectionY.current = nativeEvent.layout.y; }}>
           <Text style={styles.filterTitle}>Filtrar por gênero</Text>
           <Text style={styles.filterHint}>Escolha uma categoria para refinar os resultados</Text>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.searchCategories}>
-          {searchCategories.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: searchCategory === item }} onPress={() => setSearchCategory(item)} style={[styles.searchFilterChip, searchCategory === item && styles.searchFilterChipActive]}><Text style={[styles.searchFilterText, searchCategory === item && styles.searchFilterTextActive]}>{item}</Text></Pressable>)}
+          {searchCategories.map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: searchCategory === item }} onPress={() => {
+            Keyboard.dismiss();
+            setSearchCategory(item);
+            searchScrollRef.current?.scrollTo({ y: Math.max(filterSectionY.current - 12, 0), animated: true });
+          }} style={[styles.searchFilterChip, searchCategory === item && styles.searchFilterChipActive]}><Text style={[styles.searchFilterText, searchCategory === item && styles.searchFilterTextActive]}>{item}</Text></Pressable>)}
         </ScrollView>
         <Text style={styles.resultHeading}>{search || searchCategory !== 'Tudo' ? `${filteredCatalog.length} resultados` : 'SUGESTÕES PARA VOCÊ'}</Text>
         {filteredCatalog.length ? <View style={styles.searchResults}>{filteredCatalog.map((item) => <View key={item.title} style={styles.resultCard}>

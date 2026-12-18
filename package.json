@@ -4,7 +4,6 @@
   "private": true,
   "main": "expo/AppEntry",
   "scripts": {
-    "nodemon": "npm start",
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios"
@@ -13,7 +12,6 @@
     "expo": "~58.1.4",
     "expo-navigation-bar": "~58.0.4",
     "expo-splash-screen": "~58.0.15",
-    "nodemon": "^3.1.14",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "react-native-svg": "15.16.0"

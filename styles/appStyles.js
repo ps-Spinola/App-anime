@@ -1,10 +1,6 @@
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  "screen": {
-    "backgroundColor": "#000000",
-    "flex": 1
-  },
   "content": {
     "justifyContent": "center",
     "alignItems": "center",
@@ -27,12 +23,6 @@ const styles = StyleSheet.create({
     "lineHeight": 44,
     "fontWeight": "800",
     "textAlign": "center"
-  },
-  "subtitle": {
-    "color": "#E5E9E8",
-    "fontSize": 16,
-    "textAlign": "center",
-    "marginTop": 12
   },
   "fundo": {
     "backgroundColor": "#000000",

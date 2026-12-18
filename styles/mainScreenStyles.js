@@ -17,12 +17,6 @@ const styles = StyleSheet.create({
     "alignItems": "center",
     "paddingHorizontal": 24
   },
-  "greeting": {
-    "color": "#A6A4B5",
-    "fontSize": 10,
-    "fontWeight": "800",
-    "letterSpacing": 2.2
-  },
   "brand": {
     "color": "#FAF8FF",
     "fontSize": 22,
@@ -60,9 +54,6 @@ const styles = StyleSheet.create({
   "welcomeRow": {
     "marginTop": 32,
     "marginBottom": 21,
-    "flexDirection": "row",
-    "alignItems": "center",
-    "justifyContent": "space-between",
     "paddingHorizontal": 24
   },
   "welcomeCopy": {
