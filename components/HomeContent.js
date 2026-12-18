@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import LoadingIndicator from './LoadingIndicator';
-import styles from '../styles/appStyles.scss';
+import styles from '../styles/appStyles';
 
 export default function HomeContent() {
   return (

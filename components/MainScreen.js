@@ -1,9 +1,7 @@
 ﻿import React, { useState } from 'react';
 import { Pressable, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import styles from '../styles/mainScreenStyles.scss';
-
-const posterColorStyle = (color) => ({ backgroundColor: color });
+import styles, { posterColorStyle } from '../styles/mainScreenStyles';
 
 const categories = ['Tudo', 'Ação', 'Fantasia', 'Aventura'];
 const picks = [

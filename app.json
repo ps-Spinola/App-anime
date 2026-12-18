@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Meu Mundo",
-    "slug": "meu-mundo",
+    "name": "Animes World",
+    "slug": "animes-world",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "androidStatusBar": {
       "hidden": true
     },
@@ -12,11 +12,11 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/loading-mark.png",
+          "image": "./assets/images/loading-mark.png",
           "imageWidth": 72,
           "backgroundColor": "#000000",
           "dark": {
-            "image": "./assets/loading-mark.png",
+            "image": "./assets/images/loading-mark.png",
             "backgroundColor": "#000000"
           }
         }

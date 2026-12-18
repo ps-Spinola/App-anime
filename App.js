@@ -4,7 +4,7 @@ import { NavigationBar } from 'expo-navigation-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import HomeContent from './components/HomeContent';
 import MainScreen from './components/MainScreen';
-import styles from './styles/appStyles.scss';
+import styles from './styles/appStyles';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
