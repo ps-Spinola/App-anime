@@ -1,0 +1,47 @@
+.screen {
+  flex: 1;
+  background-color: #000000;
+}
+
+.content {
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  padding-inline: 28px;
+  padding-top: 44px;
+  padding-bottom: 44px;
+}
+
+.eyebrow {
+  color: #E5F5D5;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.title {
+  color: #FFFFFF;
+  font-size: 38px;
+  line-height: 44px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.subtitle {
+  color: #E5E9E8;
+  font-size: 16px;
+  text-align: center;
+  margin-top: 12px;
+}
+
+.fundo {
+  flex: 1;
+  background-color: #000000;
+}
+
+.loadingIndicator {
+  margin-top: 28px;
+}
+

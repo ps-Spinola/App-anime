@@ -1,0 +1,784 @@
+.screen {
+  flex: 1;
+  background-color: #11111A;
+}
+
+.scroll {
+  padding-top: 28px;
+  padding-bottom: 24px;
+}
+
+.topbar {
+  padding-inline: 24px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.greeting {
+  color: #A6A4B5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+}
+
+.brand {
+  color: #FAF8FF;
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 3px;
+  letter-spacing: -0.5px;
+}
+
+.brandDot {
+  color: #F6C96B;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 15px;
+  background-color: #302E43;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatarText {
+  color: #F8D993;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.onlineDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 5px;
+  background-color: #85D6A3;
+  border-width: 2px;
+  border-color: #11111A;
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+}
+
+.welcomeRow {
+  margin-top: 32px;
+  margin-bottom: 21px;
+  padding-inline: 24px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.welcomeCopy {
+  flex: 1;
+}
+
+.welcomeTitle {
+  color: #F9F7FC;
+  font-size: 25px;
+  line-height: 31px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.welcomeSubtitle {
+  color: #A6A4B5;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.feature {
+  height: 208px;
+  margin-inline: 20px;
+  border-radius: 23px;
+  background-color: #35366F;
+  overflow: hidden;
+  justify-content: center;
+}
+
+.featureGlow {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 110px;
+  background-color: #6969B2;
+  opacity: 0.32;
+  right: -38px;
+  top: -71px;
+}
+
+.featureText {
+  z-index: 2;
+  width: 66%;
+  padding-inline-start: 18px;
+  padding-block: 18px;
+}
+
+.pill {
+  align-self: flex-start;
+  background-color: #F6C96B;
+  padding-inline: 9px;
+  padding-block: 5px;
+  border-radius: 6px;
+}
+
+.pillText {
+  color: #292338;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.featureTitle {
+  color: #FFFDF8;
+  font-size: 25px;
+  line-height: 28px;
+  font-weight: 900;
+  margin-top: 12px;
+}
+
+.featureDescription {
+  color: #D7D6EA;
+  font-size: 10px;
+  line-height: 15px;
+  margin-top: 6px;
+  max-width: 170px;
+}
+
+.featureButton {
+  background-color: #F8F5FF;
+  border-radius: 9px;
+  align-self: flex-start;
+  padding-block: 9px;
+  padding-inline: 11px;
+  margin-top: 12px;
+}
+
+.featureButtonText {
+  color: #28263C;
+  font-weight: 800;
+  font-size: 10px;
+}
+
+.featureArt {
+  position: absolute;
+  right: -12px;
+  bottom: -5px;
+}
+
+.featureStars {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+}
+
+.sectionHeading {
+  padding-inline: 24px;
+  margin-top: 27px;
+  margin-bottom: 14px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitle {
+  color: #F9F7FC;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.sectionHint {
+  color: #8E8C9D;
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.sectionArrow {
+  color: #F6C96B;
+  font-size: 19px;
+}
+
+.categories {
+  padding-inline: 20px;
+  gap: 8px;
+}
+
+.category {
+  padding-inline: 17px;
+  padding-block: 10px;
+  border-radius: 20px;
+  background-color: #1D1C29;
+  border-width: 1px;
+  border-color: #2B2938;
+}
+
+.categoryActive {
+  background-color: #F6C96B;
+  border-color: #F6C96B;
+}
+
+.categoryText {
+  color: #B6B3C3;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.categoryTextActive {
+  color: #292338;
+}
+
+.seeAll {
+  color: #F6C96B;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cards {
+  padding-inline: 20px;
+  gap: 13px;
+}
+
+.pickCard {
+  width: 146px;
+}
+
+.poster {
+  height: 153px;
+  border-radius: 15px;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+
+.posterGlow {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50px;
+  background-color: #FFE2A2;
+  opacity: 0.22;
+  right: -16px;
+  top: 5px;
+}
+
+.posterArt {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.posterMark {
+  color: #FFF8E6;
+  font-size: 35px;
+  font-weight: 900;
+  opacity: 0.45;
+  position: absolute;
+  left: 10px;
+  top: 9px;
+}
+
+.posterStar {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+
+.pickGenre {
+  color: #A6A4B5;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  margin-top: 9px;
+}
+
+.pickTitle {
+  color: #F9F7FC;
+  font-size: 13px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.bottomBar {
+  height: 67px;
+  padding-bottom: 7px;
+  background-color: #171621;
+  border-top-width: 1px;
+  border-top-color: #292735;
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.tab {
+  align-items: center;
+  justify-content: center;
+  min-width: 75px;
+}
+
+.tabIcon {
+  color: #777586;
+  font-size: 21px;
+  height: 24px;
+}
+
+.tabLabel {
+  color: #777586;
+  font-size: 9px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.tabActive {
+  color: #F6C96B;
+}
+
+.subPage {
+  flex-grow: 1;
+  padding-inline: 22px;
+  padding-top: 43px;
+  padding-bottom: 28px;
+}
+
+.pageEyebrow {
+  color: #F6C96B;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+}
+
+.pageTitle {
+  color: #F9F7FC;
+  font-size: 29px;
+  font-weight: 900;
+  margin-top: 8px;
+}
+
+.pageDescription {
+  color: #A6A4B5;
+  font-size: 12px;
+  margin-top: 6px;
+  margin-bottom: 24px;
+}
+
+.searchBox {
+  min-height: 52px;
+  border-radius: 14px;
+  background-color: #1D1C29;
+  border-width: 1px;
+  border-color: #302E3D;
+  flex-direction: row;
+  align-items: center;
+  padding-inline: 14px;
+}
+
+.searchIcon {
+  color: #F6C96B;
+  font-size: 24px;
+  margin-inline-end: 9px;
+}
+
+.searchInput {
+  flex: 1;
+  color: #F9F7FC;
+  font-size: 12px;
+  padding-block: 12px;
+}
+
+.filterHeading {
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+.filterTitle {
+  color: #F9F7FC;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.filterHint {
+  color: #8E8C9D;
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.searchCategories {
+  gap: 9px;
+  padding-bottom: 2px;
+}
+
+.searchFilterChip {
+  height: 40px;
+  width: 90px;
+  border-radius: 14px;
+  border-width: 1px;
+  border-color: #353342;
+  background-color: #1D1C29;
+  align-items: center;
+  justify-content: center;
+}
+
+.searchFilterChipActive {
+  background-color: #F6C96B;
+  border-color: #F6C96B;
+}
+
+.searchFilterText {
+  color: #B6B3C3;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.searchFilterTextActive {
+  color: #292338;
+}
+
+.clearSearch {
+  color: #A6A4B5;
+  font-size: 22px;
+  padding-inline: 4px;
+}
+
+.resultHeading {
+  color: #A6A4B5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  margin-top: 27px;
+  margin-bottom: 13px;
+}
+
+.searchResults {
+  gap: 12px;
+}
+
+.resultCard {
+  flex-direction: row;
+  align-items: center;
+  padding: 9px;
+  border-radius: 16px;
+  background-color: #1B1A27;
+  border-width: 1px;
+  border-color: #292735;
+}
+
+.resultPoster {
+  width: 62px;
+  height: 72px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.resultInfo {
+  flex: 1;
+  padding-inline: 12px;
+}
+
+.resultGenre {
+  color: #9A98A8;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-top: 6px;
+}
+
+.resultSave {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background-color: #302E43;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: 3px;
+}
+
+.resultSaveText {
+  color: #F6C96B;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.emptyState {
+  flex: 1;
+  min-height: 270px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 24px;
+}
+
+.emptyIcon {
+  color: #F6C96B;
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.emptyTitle {
+  color: #F9F7FC;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.emptyDescription {
+  color: #A6A4B5;
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+  margin-top: 7px;
+  max-width: 250px;
+}
+
+.browseButton {
+  background-color: #F6C96B;
+  border-radius: 12px;
+  padding-inline: 17px;
+  padding-block: 11px;
+  margin-top: 19px;
+}
+
+.browseButtonText {
+  color: #292338;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.listEntry {
+  flex-direction: row;
+  align-items: center;
+  padding: 10px;
+  border-radius: 16px;
+  background-color: #1B1A27;
+  border-width: 1px;
+  border-color: #292735;
+  margin-top: 3px;
+}
+
+.savedEntries {
+  gap: 12px;
+}
+
+.listPoster {
+  width: 78px;
+  height: 92px;
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.listInfo {
+  flex: 1;
+  padding-inline: 13px;
+}
+
+.savedLabel {
+  color: #85D6A3;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  margin-top: 12px;
+}
+
+.removeButton {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background-color: #302E43;
+  align-items: center;
+  justify-content: center;
+}
+
+.removeButtonText {
+  color: #C6C3D2;
+  font-size: 21px;
+}
+
+.mangaBanner {
+  min-height: 154px;
+  border-radius: 19px;
+  overflow: hidden;
+  background-color: #39345F;
+  flex-direction: row;
+  align-items: center;
+  padding-inline: 17px;
+  margin-bottom: 18px;
+}
+
+.mangaBannerText {
+  flex: 1;
+}
+
+.mangaBannerTag {
+  color: #F6C96B;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1.1px;
+}
+
+.mangaBannerTitle {
+  color: #FFFDF8;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 900;
+  margin-top: 9px;
+}
+
+.mangaBannerCaption {
+  color: #D7D6EA;
+  font-size: 9px;
+  margin-top: 7px;
+}
+
+.mangaBook {
+  width: 84px;
+  height: 116px;
+  background-color: #E9C78A;
+  border-radius: 5px;
+  border-left-width: 6px;
+  border-left-color: #BD9B68;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(6deg);
+  box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.3);
+}
+
+.mangaBookMark {
+  color: #282338;
+  font-size: 45px;
+  font-weight: 900;
+}
+
+.mangaBookLabel {
+  color: #282338;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-top: 3px;
+}
+
+.mangaSearchBox {
+  min-height: 50px;
+  border-radius: 14px;
+  background-color: #1D1C29;
+  border-width: 1px;
+  border-color: #302E3D;
+  flex-direction: row;
+  align-items: center;
+  padding-inline: 14px;
+}
+
+.mangaStatus {
+  color: #85D6A3;
+  font-size: 8px;
+  font-weight: 700;
+  margin-top: 7px;
+}
+
+.reader {
+  flex: 1;
+}
+
+.readerBack {
+  align-self: flex-start;
+  margin-bottom: 30px;
+}
+
+.readerBackText {
+  color: #F6C96B;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mangaPage {
+  background-color: #F4F0E7;
+  border-radius: 7px;
+  padding: 12px;
+  min-height: 350px;
+  border-width: 1px;
+  border-color: #D5CFC1;
+}
+
+.mangaPanel {
+  flex: 1;
+  min-height: 105px;
+  background-color: #D7D2C7;
+  border-width: 2px;
+  border-color: #292733;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mangaPanelLarge {
+  min-height: 205px;
+  margin-bottom: 9px;
+  background-color: #B8B8C5;
+}
+
+.mangaPanelSecond {
+  background-color: #E4DFD4;
+  padding: 8px;
+}
+
+.mangaPanelRow {
+  flex-direction: row;
+  gap: 9px;
+  min-height: 105px;
+}
+
+.panelSun {
+  color: #EEE4C6;
+  font-size: 86px;
+  position: absolute;
+  top: 2px;
+}
+
+.panelMountain {
+  color: #575665;
+  font-size: 32px;
+  margin-top: 42px;
+}
+
+.panelCharacter {
+  color: #252431;
+  font-size: 55px;
+  font-weight: 900;
+}
+
+.panelCaption {
+  color: #272532;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 15px;
+}
+
+.pageNumber {
+  align-self: flex-end;
+  color: #34313B;
+  font-size: 9px;
+  margin-top: 8px;
+}
+
+.readerControls {
+  flex-direction: row;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.readerButton {
+  background-color: #F6C96B;
+  border-radius: 11px;
+  padding-inline: 16px;
+  padding-block: 11px;
+}
+
+.readerButtonDisabled {
+  opacity: 0.4;
+}
+
+.readerButtonText {
+  color: #292338;
+  font-size: 10px;
+  font-weight: 800;
+}
+
