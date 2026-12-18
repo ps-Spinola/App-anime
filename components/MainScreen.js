@@ -71,7 +71,7 @@ export default function MainScreen() {
       {tab === 'Início' ? <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.topbar}>
           <View>
-            <Text style={styles.brand}>Animes World<Text style={styles.brandDot}>.</Text></Text>
+            <Text style={styles.brand}>Animes World<Text style={styles.brandDot}></Text></Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Notificações" style={styles.avatar}>
             <Text style={styles.avatarText}>M</Text>
@@ -81,7 +81,7 @@ export default function MainScreen() {
 
         <View style={styles.welcomeRow}>
           <View style={styles.welcomeCopy}>
-            <Text style={styles.welcomeTitle}>Sua próxima{ '\n' }história começa aqui.</Text>
+            <Text style={styles.welcomeTitle}>Sua próxima{ '\n' }história começa aqui</Text>
             <Text style={styles.welcomeSubtitle}>Encontre um novo mundo para explorar.</Text>
           </View>
           <Sparkle />

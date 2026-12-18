@@ -7,7 +7,7 @@ export default function HomeContent() {
   return (
     <View style={styles.content}>
       <Text style={styles.title}>Animes World</Text>
-      <Text style={styles.eyebrow}>Explore o mundo dos animes e descubra seus personagens e histórias favoritos.</Text>
+      <Text style={styles.eyebrow}>Explore o mundo dos animes e descubra seus personagens e histórias favoritas</Text>
       <LoadingIndicator />
     </View>
   );
