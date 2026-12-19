@@ -16,9 +16,9 @@ const catalog = [
   { title: 'Reino do outro lado', genre: 'ISEKAI  ·  24 EPISÓDIOS', color: '#6B8F68' },
 ];
 const searchCategories = [
-  'Tudo', 'Ação', 'Artes marciais', 'Avant-garde', 'Aventura', 'Boys Love', 'Carros',
+  'Tudo', 'Ação', 'Artes marciais', 'Avant-garde', 'Aventura', 'Carros',
   'Comédia', 'Cotidiano', 'Demônios', 'Drama', 'Escolar', 'Espaço', 'Esportes',
-  'Fantasia', 'Ficção científica', 'Girls Love', 'Gourmet', 'Harém', 'Histórico',
+  'Fantasia', 'Ficção científica', 'Gourmet', 'Histórico',
   'Infantil', 'Isekai', 'Jogos', 'Josei', 'Magia', 'Mecha', 'Militar', 'Mistério',
   'Música', 'Paródia', 'Policial', 'Premiados', 'Psicológico', 'Romance', 'Samurai',
   'Seinen', 'Shoujo', 'Shounen', 'Sobrenatural', 'Superpoderes', 'Suspense', 'Terror',
