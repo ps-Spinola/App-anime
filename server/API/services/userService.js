@@ -1,0 +1,69 @@
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const pool = require('../repositories/database');
+const users = require('../repositories/userRepository');
+const sessions = require('../repositories/sessionRepository');
+
+function normalizeEmail(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+function publicUser(row) {
+  return {
+    id: String(row.id),
+    firstName: row.first_name,
+    lastName: row.last_name,
+    email: row.email,
+    avatar: row.avatar_data ? `data:${row.avatar_mime_type};base64,${row.avatar_data.toString('base64')}` : null,
+  };
+}
+
+function createToken(userId, sessionId) {
+  return jwt.sign({}, process.env.JWT_SECRET, { subject: String(userId), jwtid: sessionId, expiresIn: '12h' });
+}
+
+async function register(body) {
+  const firstName = typeof body.firstName === 'string' ? body.firstName.trim() : '';
+  const lastName = typeof body.lastName === 'string' ? body.lastName.trim() : '';
+  const email = normalizeEmail(body.email);
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!firstName || firstName.length > 80 || !lastName || lastName.length > 80) throw Object.assign(new Error('Informe nome e sobrenome válidos.'), { status: 400 });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw Object.assign(new Error('Informe um e-mail válido.'), { status: 400 });
+  if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) throw Object.assign(new Error('A senha deve ter de 8 a 72 bytes.'), { status: 400 });
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const userId = await users.create({ firstName, lastName, email, passwordHash }, connection);
+    const user = await users.findPublicById(userId, connection);
+    const sessionId = await sessions.create(userId, connection);
+    await connection.commit();
+    return { token: createToken(userId, sessionId), user: publicUser(user) };
+  } catch (error) {
+    await connection.rollback();
+    if (error.code === 'ER_DUP_ENTRY') throw Object.assign(new Error('Não foi possível criar a conta com esses dados.'), { status: 409 });
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+async function login(body) {
+  const user = await users.findByEmail(normalizeEmail(body.email));
+  const matches = user ? await bcrypt.compare(typeof body.password === 'string' ? body.password : '', user.password_hash) : false;
+  if (!matches) throw Object.assign(new Error('E-mail ou senha inválidos.'), { status: 401 });
+  const sessionId = await sessions.create(user.id);
+  return { token: createToken(user.id, sessionId), user: publicUser(user) };
+}
+
+async function authenticate(token) {
+  let payload;
+  try { payload = jwt.verify(token, process.env.JWT_SECRET); }
+  catch { throw Object.assign(new Error('Sessão inválida. Entre novamente.'), { status: 401 }); }
+  const row = await sessions.findActive(payload.sub, payload.jti);
+  if (!row) throw Object.assign(new Error('Sessão inválida. Entre novamente.'), { status: 401 });
+  return { row, sessionId: row.session_id };
+}
+
+module.exports = { register, login, authenticate, publicUser };

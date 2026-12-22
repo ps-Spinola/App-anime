@@ -40,3 +40,12 @@ A API escuta na porta `3000` e aceita conexões da rede local. No app, copie o `
 - `GET /api/health`: verifica se a API está ativa
 
 As senhas são armazenadas como hash bcrypt. Os tokens duram 12 horas e são revogados no banco ao sair da conta. O app guarda o token no SecureStore do Expo.
+
+## Organização do código
+
+- `API/api.js`: configura o Express, middleware e tratamento de erros
+- `API/routes.js`: registra as rotas HTTP e autenticação
+- `API/controllers/`: recebe as requisições e monta as respostas
+- `API/services/`: valida e executa as regras do app
+- `API/repositories/`: concentra as consultas MySQL de usuários, sessões e favoritos
+- `src/server.js`: carrega as variáveis locais, confere o banco e inicia o servidor
