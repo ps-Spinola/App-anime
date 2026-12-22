@@ -26,7 +26,16 @@
         {
           "hidden": true
         }
-      ]
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permita que Animes World acesse suas fotos para escolher uma foto de perfil.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-secure-store"
     ],
     "android": {
       "package": "com.example.meumundo"

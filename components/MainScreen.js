@@ -1,19 +1,21 @@
 ﻿import React, { useRef, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { addFavorite, getFavorites, removeFavorite } from '../services/authApi';
+import ProfileScreen from './ProfileScreen';
 import styles, { posterColorStyle } from '../styles/mainScreenStyles';
 
 const categories = ['Tudo', 'Ação', 'Fantasia', 'Aventura'];
 const picks = [
-  { title: 'Além do horizonte', genre: 'AVENTURA  ·  24 EPISÓDIOS', color: '#F17E58' },
-  { title: 'Ecos da noite', genre: 'FANTASIA  ·  12 EPISÓDIOS', color: '#7770D8' },
+  { title: 'Além do horizonte', genre: 'AVENTURA  ·  24 EPISÓDIOS', color: '#F17E58', kind: 'anime' },
+  { title: 'Ecos da noite', genre: 'FANTASIA  ·  12 EPISÓDIOS', color: '#7770D8', kind: 'anime' },
 ];
 const catalog = [
-  { title: 'A lenda das estrelas', genre: 'FANTASIA  ·  16 EPISÓDIOS', color: '#5555A0' },
+  { title: 'A lenda das estrelas', genre: 'FANTASIA  ·  16 EPISÓDIOS', color: '#5555A0', kind: 'anime' },
   ...picks,
-  { title: 'Cidade em movimento', genre: 'AÇÃO  ·  12 EPISÓDIOS', color: '#3D9A8D' },
-  { title: 'Um verão para lembrar', genre: 'ROMANCE  ·  12 EPISÓDIOS', color: '#C86C8C' },
-  { title: 'Reino do outro lado', genre: 'ISEKAI  ·  24 EPISÓDIOS', color: '#6B8F68' },
+  { title: 'Cidade em movimento', genre: 'AÇÃO  ·  12 EPISÓDIOS', color: '#3D9A8D', kind: 'anime' },
+  { title: 'Um verão para lembrar', genre: 'ROMANCE  ·  12 EPISÓDIOS', color: '#C86C8C', kind: 'anime' },
+  { title: 'Reino do outro lado', genre: 'ISEKAI  ·  24 EPISÓDIOS', color: '#6B8F68', kind: 'anime' },
 ];
 const searchCategories = [
   'Tudo', 'Ação', 'Artes marciais', 'Avant-garde', 'Aventura', 'Carros',
@@ -25,9 +27,9 @@ const searchCategories = [
   'Thriller', 'Vampiros',
 ];
 const mangaCatalog = [
-  { title: 'O jardim das luas', genre: 'FANTASIA  ·  32 CAPÍTULOS', color: '#6B559E' },
-  { title: 'Ruas de neon', genre: 'AÇÃO  ·  18 CAPÍTULOS', color: '#D86663' },
-  { title: 'Cartas para o verão', genre: 'ROMANCE  ·  24 CAPÍTULOS', color: '#43998D' },
+  { title: 'O jardim das luas', genre: 'FANTASIA  ·  32 CAPÍTULOS', color: '#6B559E', kind: 'manga' },
+  { title: 'Ruas de neon', genre: 'AÇÃO  ·  18 CAPÍTULOS', color: '#D86663', kind: 'manga' },
+  { title: 'Cartas para o verão', genre: 'ROMANCE  ·  24 CAPÍTULOS', color: '#43998D', kind: 'manga' },
 ];
 const allCatalog = [...catalog, ...mangaCatalog];
 
@@ -54,9 +56,12 @@ function Poster({ color }) {
   );
 }
 
-export default function MainScreen() {
+export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, onSignOut }) {
   const [category, setCategory] = useState('Tudo');
   const [saved, setSaved] = useState([]);
+  const [favoritesError, setFavoritesError] = useState('');
+  const [favoritesRetry, setFavoritesRetry] = useState(0);
+  const [favoritesLoading, setFavoritesLoading] = useState(true);
   const [tab, setTab] = useState('Início');
   const [search, setSearch] = useState('');
   const [searchCategory, setSearchCategory] = useState('Tudo');
@@ -65,6 +70,22 @@ export default function MainScreen() {
   const [mangaSearch, setMangaSearch] = useState('');
   const [readingManga, setReadingManga] = useState(null);
   const [readerPage, setReaderPage] = useState(1);
+  useEffect(() => {
+    let isMounted = true;
+    setFavoritesLoading(true);
+    setFavoritesError('');
+    getFavorites(sessionToken)
+      .then((favorites) => {
+        if (isMounted) setSaved(favorites.map((favorite) => `${favorite.kind}:${favorite.title}`));
+      })
+      .catch((error) => {
+        if (isMounted) setFavoritesError(error.message);
+      })
+      .finally(() => {
+        if (isMounted) setFavoritesLoading(false);
+      });
+    return () => { isMounted = false; };
+  }, [sessionToken, favoritesRetry]);
   const filteredCatalog = catalog.filter((item) => {
     const searchableText = normalizeSearchText(`${item.title} ${item.genre}`);
     const matchesText = searchableText.includes(normalizeSearchText(search));
@@ -73,23 +94,47 @@ export default function MainScreen() {
     return matchesText && matchesCategory;
   });
   const filteredManga = mangaCatalog.filter((item) => normalizeSearchText(`${item.title} ${item.genre}`).includes(normalizeSearchText(mangaSearch)));
-  const savedAnime = allCatalog.filter((item) => saved.includes(item.title));
+  const savedAnime = allCatalog.filter((item) => saved.includes(`${item.kind}:${item.title}`));
   const homePicks = category === 'Tudo'
     ? picks
     : catalog.filter((item) => normalizeSearchText(item.genre).includes(normalizeSearchText(category)));
-  const toggleSaved = (title) => setSaved((current) => current.includes(title) ? current.filter((item) => item !== title) : [...current, title]);
+  async function toggleSaved(item) {
+    const favoriteKey = `${item.kind}:${item.title}`;
+    const wasSaved = saved.includes(favoriteKey);
+    setSaved((current) => wasSaved
+      ? current.filter((value) => value !== favoriteKey)
+      : [...current, favoriteKey]);
+    setFavoritesError('');
+    try {
+      const favorite = { kind: item.kind, title: item.title };
+      if (wasSaved) await removeFavorite(sessionToken, favorite);
+      else await addFavorite(sessionToken, favorite);
+    } catch (error) {
+      setSaved((current) => wasSaved
+        ? [...current, favoriteKey]
+        : current.filter((value) => value !== favoriteKey));
+      setFavoritesError(error.message);
+    }
+  }
 
   return (
     <View style={styles.screen}>
+      {favoritesError ? <View style={styles.favoriteErrorNotice}>
+        <Text style={styles.favoriteErrorText}>{favoritesError}</Text>
+        <Pressable accessibilityRole="button" onPress={() => setFavoritesRetry((value) => value + 1)}>
+          <Text style={styles.favoriteRetryText}>Tentar novamente</Text>
+        </Pressable>
+      </View> : null}
       {tab === 'Início' ? <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.topbar}>
           <View>
             <Text style={styles.brand}>Animes World<Text style={styles.brandDot}></Text></Text>
           </View>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>M</Text>
-            <View style={styles.onlineDot} />
-          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Abrir perfil" onPress={() => setTab('Perfil')} style={styles.avatar}>
+            {user.avatar
+              ? <Image source={{ uri: user.avatar }} style={styles.avatarPhoto} />
+              : <Text style={styles.avatarText}>{user.firstName?.[0]?.toUpperCase() || 'A'}</Text>}
+          </Pressable>
         </View>
 
         <View style={styles.welcomeRow}>
@@ -105,8 +150,8 @@ export default function MainScreen() {
             <View style={styles.pill}><Text style={styles.pillText}>DESTAQUE DA SEMANA</Text></View>
             <Text style={styles.featureTitle}>A lenda{ '\n' }das estrelas</Text>
             <Text style={styles.featureDescription}>Uma jornada extraordinária espera por você.</Text>
-            <Pressable accessibilityRole="button" onPress={() => toggleSaved(catalog[0].title)} style={styles.featureButton}>
-              <Text style={styles.featureButtonText}>{saved.includes(catalog[0].title) ? '✓  Na sua lista' : '＋  Adicionar à lista'}</Text>
+            <Pressable accessibilityRole="button" onPress={() => toggleSaved(catalog[0])} style={styles.featureButton}>
+              <Text style={styles.featureButtonText}>{saved.includes(`anime:${catalog[0].title}`) ? '✓  Na sua lista' : '＋  Adicionar à lista'}</Text>
             </Pressable>
           </View>
           <Svg style={styles.featureArt} width="170" height="220" viewBox="0 0 170 220" fill="none">
@@ -145,7 +190,7 @@ export default function MainScreen() {
             </Pressable>
           )) : <Text style={styles.sectionHint}>Nenhum anime encontrado neste gênero.</Text>}
         </ScrollView>
-      </ScrollView> : tab === 'Buscar' ? <ScrollView ref={searchScrollRef} contentContainerStyle={styles.subPage} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      </ScrollView> : tab === 'Perfil' ? <ProfileScreen user={user} loading={loading} onSaveAvatar={onSaveAvatar} onSignOut={onSignOut} /> : tab === 'Buscar' ? <ScrollView ref={searchScrollRef} contentContainerStyle={styles.subPage} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={styles.pageEyebrow}>DESCUBRA SEU PRÓXIMO MUNDO</Text>
         <Text style={styles.pageTitle}>Buscar animes</Text>
         <Text style={styles.pageDescription}>Pesquise por título ou gênero. Deslize a lista para ver todas as categorias.</Text>
@@ -169,7 +214,7 @@ export default function MainScreen() {
         {filteredCatalog.length ? <View style={styles.searchResults}>{filteredCatalog.map((item) => <View key={item.title} style={styles.resultCard}>
           <View style={styles.resultPoster}><Poster color={item.color} /></View>
           <View style={styles.resultInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text></View>
-          <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(item.title) ? 'Remover da minha lista' : 'Adicionar à minha lista'} onPress={() => toggleSaved(item.title)} style={styles.resultSave}><Text style={styles.resultSaveText}>{saved.includes(item.title) ? '✓' : '+'}</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(`${item.kind}:${item.title}`) ? 'Remover da minha lista' : 'Adicionar à minha lista'} onPress={() => toggleSaved(item)} style={styles.resultSave}><Text style={styles.resultSaveText}>{saved.includes(`${item.kind}:${item.title}`) ? '✓' : '+'}</Text></Pressable>
         </View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>⌕</Text><Text style={styles.emptyTitle}>Nada por aqui ainda</Text><Text style={styles.emptyDescription}>Tente buscar por outro título ou gênero.</Text></View>}
       </ScrollView> : tab === 'Mangás' ? <ScrollView contentContainerStyle={styles.subPage} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {readingManga ? <View style={styles.reader}>
@@ -196,20 +241,20 @@ export default function MainScreen() {
         {filteredManga.length ? <View style={styles.searchResults}>{filteredManga.map((item) => <View key={item.title} style={styles.resultCard}>
           <View style={styles.resultPoster}><Poster color={item.color} /></View>
           <View style={styles.resultInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text><Pressable accessibilityRole="button" onPress={() => setReadingManga(item.title)}><Text style={styles.mangaStatus}>Ler agora  ›</Text></Pressable></View>
-          <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(item.title) ? 'Remover da minha lista' : 'Adicionar à minha lista'} onPress={() => toggleSaved(item.title)} style={styles.resultSave}><Text style={styles.resultSaveText}>{saved.includes(item.title) ? '✓' : '+'}</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={saved.includes(`${item.kind}:${item.title}`) ? 'Remover da minha lista' : 'Adicionar à minha lista'} onPress={() => toggleSaved(item)} style={styles.resultSave}><Text style={styles.resultSaveText}>{saved.includes(`${item.kind}:${item.title}`) ? '✓' : '+'}</Text></Pressable>
         </View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>⌕</Text><Text style={styles.emptyTitle}>Nenhum mangá encontrado</Text><Text style={styles.emptyDescription}>Experimente buscar por outro título ou gênero.</Text></View>}
         </>}
       </ScrollView> : <ScrollView contentContainerStyle={styles.subPage} showsVerticalScrollIndicator={false}>
         <Text style={styles.pageEyebrow}>SEUS FAVORITOS, SEMPRE À MÃO</Text>
         <Text style={styles.pageTitle}>Minha lista</Text>
         <Text style={styles.pageDescription}>Animes e mangás que você quer acompanhar.</Text>
-        {savedAnime.length ? <View style={styles.savedEntries}>{savedAnime.map((item) => <View key={item.title} style={styles.listEntry}><View style={styles.listPoster}><Poster color={item.color} /></View><View style={styles.listInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text><Text style={styles.savedLabel}>SALVO NA SUA LISTA</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Remover da minha lista" onPress={() => toggleSaved(item.title)} style={styles.removeButton}><Text style={styles.removeButtonText}>×</Text></Pressable></View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>♡</Text><Text style={styles.emptyTitle}>Sua lista começa aqui</Text><Text style={styles.emptyDescription}>Adicione os animes que quer assistir e eles vão aparecer aqui.</Text><Pressable accessibilityRole="button" onPress={() => setTab('Buscar')} style={styles.browseButton}><Text style={styles.browseButtonText}>Explorar animes</Text></Pressable></View>}
+        {favoritesLoading ? <View style={styles.emptyState}><ActivityIndicator size="large" color="#F6C96B" /></View> : savedAnime.length ? <View style={styles.savedEntries}>{savedAnime.map((item) => <View key={`${item.kind}:${item.title}`} style={styles.listEntry}><View style={styles.listPoster}><Poster color={item.color} /></View><View style={styles.listInfo}><Text style={styles.pickTitle}>{item.title}</Text><Text style={styles.resultGenre}>{item.genre}</Text><Text style={styles.savedLabel}>SALVO NA SUA LISTA</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Remover da minha lista" onPress={() => toggleSaved(item)} style={styles.removeButton}><Text style={styles.removeButtonText}>×</Text></Pressable></View>)}</View> : <View style={styles.emptyState}><Text style={styles.emptyIcon}>♡</Text><Text style={styles.emptyTitle}>Sua lista começa aqui</Text><Text style={styles.emptyDescription}>Adicione os animes que quer assistir e eles vão aparecer aqui.</Text><Pressable accessibilityRole="button" onPress={() => setTab('Buscar')} style={styles.browseButton}><Text style={styles.browseButtonText}>Explorar animes</Text></Pressable></View>}
       </ScrollView>}
 
       <View style={styles.bottomBar}>
-        {['Início', 'Buscar', 'Mangás', 'Minha lista'].map((item, index) => (
+        {['Início', 'Buscar', 'Mangás', 'Minha lista', 'Perfil'].map((item, index) => (
           <Pressable key={item} accessibilityRole="button" onPress={() => setTab(item)} style={styles.tab}>
-            <Text style={[styles.tabIcon, tab === item && styles.tabActive]}>{['⌂', '⌕', '▤', '♡'][index]}</Text>
+            <Text style={[styles.tabIcon, tab === item && styles.tabActive]}>{['⌂', '⌕', '▤', '♡', '●'][index]}</Text>
             <Text style={[styles.tabLabel, tab === item && styles.tabActive]}>{item}</Text>
           </Pressable>
         ))}

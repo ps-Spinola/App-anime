@@ -7,6 +7,25 @@ const styles = StyleSheet.create({
     "backgroundColor": "#11111A",
     "flex": 1
   },
+  "favoriteErrorNotice": {
+    "flexDirection": "row",
+    "alignItems": "center",
+    "justifyContent": "space-between",
+    "gap": 10,
+    "paddingHorizontal": 14,
+    "paddingVertical": 8,
+    "backgroundColor": "#3B252B"
+  },
+  "favoriteErrorText": {
+    "flex": 1,
+    "color": "#FFB5B5",
+    "fontSize": 10
+  },
+  "favoriteRetryText": {
+    "color": "#F6C96B",
+    "fontSize": 10,
+    "fontWeight": "800"
+  },
   "scroll": {
     "paddingTop": 28,
     "paddingBottom": 24
@@ -40,16 +59,10 @@ const styles = StyleSheet.create({
     "fontWeight": "800",
     "fontSize": 17
   },
-  "onlineDot": {
-    "width": 9,
-    "height": 9,
-    "borderRadius": 5,
-    "backgroundColor": "#85D6A3",
-    "borderWidth": 2,
-    "borderColor": "#11111A",
-    "position": "absolute",
-    "right": -1,
-    "bottom": -1
+  "avatarPhoto": {
+    "width": "100%",
+    "height": "100%",
+    "borderRadius": 15
   },
   "welcomeRow": {
     "marginTop": 32,
@@ -241,16 +254,16 @@ const styles = StyleSheet.create({
   "tab": {
     "alignItems": "center",
     "justifyContent": "center",
-    "minWidth": 75
+    "minWidth": 60
   },
   "tabIcon": {
     "color": "#777586",
-    "fontSize": 21,
+    "fontSize": 18,
     "height": 24
   },
   "tabLabel": {
     "color": "#777586",
-    "fontSize": 9,
+    "fontSize": 8,
     "fontWeight": "600",
     "marginTop": 2
   },

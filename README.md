@@ -1,14 +1,18 @@
 # Animes World
 
-Base de aplicativo React Native usando Expo. A tela inicial tem uma paisagem vetorial original em estilo pixelado como plano de fundo.
+App React Native com Expo para explorar animes e mangás, criar uma conta, salvar favoritos e editar o perfil.
 
-## Executar no Android
+## API e banco local
 
-1. Instale Node.js LTS.
-2. Rode `npm install` nesta pasta.
-3. Com um emulador aberto ou um aparelho conectado, rode `npm run android` para compilar e abrir o app Android nativo.
+O backend usa Express e MySQL. Siga [server/README.md](server/README.md) para criar as tabelas, configurar as variáveis locais e iniciar a API.
 
-O app usa `react-native-svg` para desenhar a paisagem e não depende de uma imagem remota.
+1. Copie `.env.example` para `.env` e substitua o IP de exemplo pelo IPv4 do computador. Em um celular com Expo Go, o celular e o computador precisam estar na mesma rede.
+2. Inicie a API em um terminal: `npm start` dentro de `server/`.
+3. Instale as dependências do app com `npm install` na raiz.
+4. Inicie o Expo com `npm start` e abra o app no Expo Go.
 
-Ao iniciar, o app mostra a tela principal junto com um indicador genérico de carregamento por um breve instante. O Expo Go usa a própria abertura e não exibe a tela nativa configurada pelo projeto; use `npm run android` para gerar/instalar o app nativo com a abertura preta e sem texto.
+As credenciais do MySQL e o segredo JWT ficam no `server/.env`, que não deve ser compartilhado nem enviado ao Git. O app guarda somente o token de sessão no SecureStore do Expo; a senha fica armazenada no banco como hash bcrypt.
 
+## Fotos de perfil
+
+O seletor de imagens usa o Expo ImagePicker e a imagem é reduzida e convertida para JPEG antes de ser enviada à API. A API guarda a imagem no MySQL junto ao perfil.
