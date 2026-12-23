@@ -161,6 +161,7 @@ export default function AuthScreen({ error, loading, onClearError, onLogin, onRe
           >
             {loading ? <ActivityIndicator color="#292338" /> : <Text style={styles.submitButtonText}>{isRegistering ? 'Criar conta' : 'Entrar'}</Text>}
           </Pressable>
+
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

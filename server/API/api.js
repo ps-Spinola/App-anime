@@ -7,6 +7,10 @@ function createApi() {
   app.disable('x-powered-by');
   app.use(cors({ origin: true }));
   app.use(express.json({ limit: '2mb' }));
+  app.use((req, res, next) => {
+    res.on('finish', () => console.log(`${req.method} ${req.path} ${res.statusCode}`));
+    next();
+  });
   app.use('/api', router);
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);

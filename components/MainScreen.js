@@ -1,4 +1,4 @@
-﻿import React, { useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { addFavorite, getFavorites, removeFavorite } from '../services/authApi';
@@ -61,7 +61,7 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
   const [saved, setSaved] = useState([]);
   const [favoritesError, setFavoritesError] = useState('');
   const [favoritesRetry, setFavoritesRetry] = useState(0);
-  const [favoritesLoading, setFavoritesLoading] = useState(true);
+  const [favoritesLoading, setFavoritesLoading] = useState(false);
   const [tab, setTab] = useState('Início');
   const [search, setSearch] = useState('');
   const [searchCategory, setSearchCategory] = useState('Tudo');
@@ -72,6 +72,13 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
   const [readerPage, setReaderPage] = useState(1);
   useEffect(() => {
     let isMounted = true;
+    if (!sessionToken) {
+      setSaved([]);
+      setFavoritesError('');
+      setFavoritesLoading(false);
+      return () => { isMounted = false; };
+    }
+
     setFavoritesLoading(true);
     setFavoritesError('');
     getFavorites(sessionToken)
@@ -105,6 +112,7 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
       ? current.filter((value) => value !== favoriteKey)
       : [...current, favoriteKey]);
     setFavoritesError('');
+    if (!sessionToken) return;
     try {
       const favorite = { kind: item.kind, title: item.title };
       if (wasSaved) await removeFavorite(sessionToken, favorite);
@@ -253,8 +261,18 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
 
       <View style={styles.bottomBar}>
         {['Início', 'Buscar', 'Mangás', 'Minha lista', 'Perfil'].map((item, index) => (
-          <Pressable key={item} accessibilityRole="button" onPress={() => setTab(item)} style={styles.tab}>
-            <Text style={[styles.tabIcon, tab === item && styles.tabActive]}>{['⌂', '⌕', '▤', '♡', '●'][index]}</Text>
+          <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: tab === item }} onPress={() => setTab(item)} style={styles.tab}>
+            {item === 'Perfil' ? (
+              <View style={[styles.bottomAvatar, tab === item && styles.bottomAvatarActive]}>
+                {user.avatar ? (
+                  <Image source={{ uri: user.avatar }} style={styles.bottomAvatarImage} />
+                ) : (
+                  <Text style={styles.bottomAvatarText}>{user.firstName?.[0]?.toUpperCase() || 'A'}</Text>
+                )}
+              </View>
+            ) : (
+              <Text style={[styles.tabIcon, tab === item && styles.tabActive]}>{['⌂', '⌕', '▤', '♡'][index]}</Text>
+            )}
             <Text style={[styles.tabLabel, tab === item && styles.tabActive]}>{item}</Text>
           </Pressable>
         ))}

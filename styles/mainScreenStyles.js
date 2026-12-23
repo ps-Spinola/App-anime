@@ -261,6 +261,29 @@ const styles = StyleSheet.create({
     "fontSize": 18,
     "height": 24
   },
+  "bottomAvatar": {
+    "width": 24,
+    "height": 24,
+    "borderRadius": 12,
+    "overflow": "hidden",
+    "alignItems": "center",
+    "justifyContent": "center",
+    "backgroundColor": "#302E43",
+    "borderWidth": 1.5,
+    "borderColor": "transparent"
+  },
+  "bottomAvatarActive": {
+    "borderColor": "#F6C96B"
+  },
+  "bottomAvatarImage": {
+    "width": "100%",
+    "height": "100%"
+  },
+  "bottomAvatarText": {
+    "color": "#F8D993",
+    "fontSize": 10,
+    "fontWeight": "800"
+  },
   "tabLabel": {
     "color": "#777586",
     "fontSize": 8,
