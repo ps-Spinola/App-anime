@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     "fontSize": 10
   },
   "favoriteRetryText": {
-    "color": "#F6C96B",
+    "color": "#A78BFA",
     "fontSize": 10,
     "fontWeight": "800"
   },
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     "letterSpacing": -0.5
   },
   "brandDot": {
-    "color": "#F6C96B"
+    "color": "#A78BFA"
   },
   "avatar": {
     "width": 42,
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     "justifyContent": "center"
   },
   "avatarText": {
-    "color": "#F8D993",
+    "color": "#A78BFA",
     "fontWeight": "800",
     "fontSize": 17
   },
@@ -110,13 +110,13 @@ const styles = StyleSheet.create({
   },
   "pill": {
     "alignSelf": "flex-start",
-    "backgroundColor": "#F6C96B",
+    "backgroundColor": "#7C3AED",
     "borderRadius": 6,
     "paddingHorizontal": 9,
     "paddingVertical": 5
   },
   "pillText": {
-    "color": "#292338",
+    "color": "#FFFFFF",
     "fontSize": 8,
     "fontWeight": "900",
     "letterSpacing": 1
@@ -184,8 +184,8 @@ const styles = StyleSheet.create({
     "paddingVertical": 10
   },
   "categoryActive": {
-    "backgroundColor": "#F6C96B",
-    "borderColor": "#F6C96B"
+    "backgroundColor": "#7C3AED",
+    "borderColor": "#7C3AED"
   },
   "categoryText": {
     "color": "#B6B3C3",
@@ -193,10 +193,10 @@ const styles = StyleSheet.create({
     "fontWeight": "700"
   },
   "categoryTextActive": {
-    "color": "#292338"
+    "color": "#FFFFFF"
   },
   "seeAll": {
-    "color": "#F6C96B",
+    "color": "#A78BFA",
     "fontSize": 10,
     "fontWeight": "700"
   },
@@ -273,14 +273,14 @@ const styles = StyleSheet.create({
     "borderColor": "transparent"
   },
   "bottomAvatarActive": {
-    "borderColor": "#F6C96B"
+    "borderColor": "#A78BFA"
   },
   "bottomAvatarImage": {
     "width": "100%",
     "height": "100%"
   },
   "bottomAvatarText": {
-    "color": "#F8D993",
+    "color": "#A78BFA",
     "fontSize": 10,
     "fontWeight": "800"
   },
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     "marginTop": 2
   },
   "tabActive": {
-    "color": "#F6C96B"
+    "color": "#A78BFA"
   },
   "subPage": {
     "flexGrow": 1,
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     "paddingHorizontal": 22
   },
   "pageEyebrow": {
-    "color": "#F6C96B",
+    "color": "#A78BFA",
     "fontSize": 9,
     "fontWeight": "900",
     "letterSpacing": 1.6
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     "paddingHorizontal": 14
   },
   "searchIcon": {
-    "color": "#F6C96B",
+    "color": "#A78BFA",
     "fontSize": 24,
     "marginRight": 9
   },
@@ -367,8 +367,8 @@ const styles = StyleSheet.create({
     "justifyContent": "center"
   },
   "searchFilterChipActive": {
-    "backgroundColor": "#F6C96B",
-    "borderColor": "#F6C96B"
+    "backgroundColor": "#7C3AED",
+    "borderColor": "#7C3AED"
   },
   "searchFilterText": {
     "color": "#B6B3C3",
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
     "textAlign": "center"
   },
   "searchFilterTextActive": {
-    "color": "#292338"
+    "color": "#FFFFFF"
   },
   "clearSearch": {
     "color": "#A6A4B5",
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
     "marginRight": 3
   },
   "resultSaveText": {
-    "color": "#F6C96B",
+    "color": "#A78BFA",
     "fontSize": 20,
     "fontWeight": "700"
   },
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     "paddingHorizontal": 24
   },
   "emptyIcon": {
-    "color": "#F6C96B",
+    "color": "#A78BFA",
     "fontSize": 38,
     "marginBottom": 12
   },
@@ -466,14 +466,14 @@ const styles = StyleSheet.create({
     "maxWidth": 250
   },
   "browseButton": {
-    "backgroundColor": "#F6C96B",
+    "backgroundColor": "#7C3AED",
     "borderRadius": 12,
     "marginTop": 19,
     "paddingHorizontal": 17,
     "paddingVertical": 11
   },
   "browseButtonText": {
-    "color": "#292338",
+    "color": "#FFFFFF",
     "fontSize": 11,
     "fontWeight": "800"
   },
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
     "flex": 1
   },
   "mangaBannerTag": {
-    "color": "#F6C96B",
+    "color": "#A78BFA",
     "fontSize": 8,
     "fontWeight": "900",
     "letterSpacing": 1.1
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
     "marginBottom": 30
   },
   "readerBackText": {
-    "color": "#F6C96B",
+    "color": "#A78BFA",
     "fontSize": 12,
     "fontWeight": "700"
   },
@@ -682,7 +682,7 @@ const styles = StyleSheet.create({
     "marginTop": 18
   },
   "readerButton": {
-    "backgroundColor": "#F6C96B",
+    "backgroundColor": "#7C3AED",
     "borderRadius": 11,
     "paddingHorizontal": 16,
     "paddingVertical": 11
@@ -691,7 +691,7 @@ const styles = StyleSheet.create({
     "opacity": 0.4
   },
   "readerButtonText": {
-    "color": "#292338",
+    "color": "#FFFFFF",
     "fontSize": 10,
     "fontWeight": "800"
   }

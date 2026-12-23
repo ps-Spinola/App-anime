@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   modeButtonActive: {
-    backgroundColor: '#F6C96B',
+    backgroundColor: '#7C3AED',
   },
   modeText: {
     color: '#B6B3C3',
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   modeTextActive: {
-    color: '#292338',
+    color: '#FFFFFF',
   },
   formTitle: {
     color: '#F9F7FC',
@@ -113,11 +113,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#11111A',
   },
   passwordRuleCheckboxChecked: {
-    borderColor: '#F6C96B',
-    backgroundColor: '#F6C96B',
+    borderColor: '#8B5CF6',
+    backgroundColor: '#8B5CF6',
   },
   passwordRuleCheck: {
-    color: '#292338',
+    color: '#FFFFFF',
     fontSize: 12,
     lineHeight: 15,
     fontWeight: '900',
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   showPasswordText: {
-    color: '#F6C96B',
+    color: '#A78BFA',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -151,14 +151,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: '#F6C96B',
+    backgroundColor: '#7C3AED',
     marginTop: 19,
   },
   submitButtonDisabled: {
     opacity: 0.7,
   },
   submitButtonText: {
-    color: '#292338',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '900',
   },
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   profileEyebrow: {
-    color: '#F6C96B',
+    color: '#A78BFA',
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 1.6,
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   avatarFallback: {
-    color: '#F6C96B',
+    color: '#A78BFA',
     fontSize: 39,
     fontWeight: '900',
   },
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   photoButtonText: {
-    color: '#F6C96B',
+    color: '#A78BFA',
     fontSize: 12,
     fontWeight: '800',
   },

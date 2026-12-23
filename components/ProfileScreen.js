@@ -49,7 +49,7 @@ export default function ProfileScreen({ user, loading, onSaveAvatar, onSignOut }
           onPress={choosePhoto}
           style={styles.avatarPicker}
         >
-          {photoLoading ? <ActivityIndicator color="#F6C96B" /> : user.avatar ? (
+          {photoLoading ? <ActivityIndicator color="#8B5CF6" /> : user.avatar ? (
             <Image source={{ uri: user.avatar }} style={styles.profileAvatar} />
           ) : <Text style={styles.avatarFallback}>{user.firstName?.[0]?.toUpperCase() || 'A'}</Text>}
         </Pressable>
