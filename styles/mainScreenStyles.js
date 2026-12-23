@@ -153,6 +153,24 @@ const styles = StyleSheet.create({
     "right": -12,
     "bottom": -5
   },
+  "bannerDots": {
+    "flexDirection": "row",
+    "justifyContent": "center",
+    "alignItems": "center",
+    "gap": 7,
+    "marginTop": 10
+  },
+  "bannerDot": {
+    "width": 8,
+    "height": 8,
+    "borderRadius": 4,
+    "borderWidth": 1,
+    "borderColor": "#A78BFA",
+    "backgroundColor": "transparent"
+  },
+  "bannerDotActive": {
+    "backgroundColor": "#A78BFA"
+  },
   "sectionHeading": {
     "marginTop": 27,
     "marginBottom": 14,

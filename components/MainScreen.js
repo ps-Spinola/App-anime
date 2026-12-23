@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Image, Keyboard, PanResponder, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { addFavorite, getFavorites, removeFavorite } from '../services/authApi';
 import ProfileScreen from './ProfileScreen';
@@ -32,6 +33,14 @@ const mangaCatalog = [
   { title: 'Cartas para o verão', genre: 'ROMANCE  ·  24 CAPÍTULOS', color: '#43998D', kind: 'manga' },
 ];
 const allCatalog = [...catalog, ...mangaCatalog];
+const homeRows = [
+  { title: 'Lançamentos recentes', hint: 'Novidades para descobrir', items: [catalog[0], picks[0], catalog[3]] },
+  { title: 'Animes mais assistidos', hint: 'Animes populares', items: [picks[1], catalog[2], catalog[4]] },
+  { title: 'Filmes mais assistidos', hint: 'Filmes populares', items: [catalog[0], picks[1], catalog[3]] },
+  { title: 'OVAs mais assistidos', hint: 'OVAs populares', items: [picks[0], catalog[4], catalog[2]] },
+  { title: 'Dublados', hint: 'Animes dublados', items: [catalog[2], picks[0], picks[1]] },
+];
+const watchProgressKeyPrefix = 'animes-world-watch-progress-';
 
 function normalizeSearchText(value) {
   return value
@@ -42,7 +51,9 @@ function normalizeSearchText(value) {
     .trim();
 }
 
-function Poster({ color }) {
+function Poster({ color, imageUri }) {
+  if (imageUri) return <Image source={{ uri: imageUri }} style={styles.remotePoster} resizeMode="cover" />;
+
   return (
     <View style={[styles.poster, posterColorStyle(color)]}>
       <View style={styles.posterGlow} />
@@ -56,8 +67,39 @@ function Poster({ color }) {
   );
 }
 
+function CatalogRail({ title, hint, items, onSelect }) {
+  if (!items?.length) return null;
+
+  return (
+    <>
+      <View style={styles.sectionHeading}>
+        <View>
+          <Text style={styles.sectionTitle}>{title}</Text>
+          <Text style={styles.sectionHint}>{hint}</Text>
+        </View>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cards}>
+        {items.map((item, index) => {
+          return (
+            <Pressable key={`${title}:${item.title}:${index}`} accessibilityRole={onSelect ? 'button' : undefined} onPress={onSelect ? () => onSelect(item) : undefined} style={styles.pickCard}>
+              <Poster color={item.color} />
+              <Text numberOfLines={1} style={styles.pickGenre}>{item.genre}</Text>
+              <Text numberOfLines={2} style={styles.pickTitle}>{item.title}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </>
+  );
+}
+
 export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, onSignOut }) {
   const [category, setCategory] = useState('Tudo');
+  const [bannerIndex, setBannerIndex] = useState(0);
+  const bannerIndexRef = useRef(0);
+  const bannerWidthRef = useRef(320);
+  const bannerTranslation = useRef(new Animated.Value(0)).current;
+  const showBannerRef = useRef(() => {});
   const [saved, setSaved] = useState([]);
   const [favoritesError, setFavoritesError] = useState('');
   const [favoritesRetry, setFavoritesRetry] = useState(0);
@@ -70,6 +112,19 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
   const [mangaSearch, setMangaSearch] = useState('');
   const [readingManga, setReadingManga] = useState(null);
   const [readerPage, setReaderPage] = useState(1);
+  const [watchProgress, setWatchProgress] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    SecureStore.getItemAsync(`${watchProgressKeyPrefix}${user.id}`)
+      .then((value) => {
+        if (!active || !value) return;
+        const parsed = JSON.parse(value);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) setWatchProgress(parsed);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [user.id]);
   useEffect(() => {
     let isMounted = true;
     if (!sessionToken) {
@@ -105,6 +160,71 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
   const homePicks = category === 'Tudo'
     ? picks
     : catalog.filter((item) => normalizeSearchText(item.genre).includes(normalizeSearchText(category)));
+
+  useEffect(() => {
+    bannerIndexRef.current = 0;
+    setBannerIndex(0);
+    bannerTranslation.setValue(0);
+  }, [bannerTranslation, category]);
+
+  showBannerRef.current = (direction) => {
+    const count = homePicks.length;
+    if (count < 2) return;
+    const nextIndex = (bannerIndexRef.current + direction + count) % count;
+    const width = bannerWidthRef.current;
+    Animated.timing(bannerTranslation, {
+      toValue: direction > 0 ? -width : width,
+      duration: 220,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (!finished) return;
+      bannerIndexRef.current = nextIndex;
+      setBannerIndex(nextIndex);
+      bannerTranslation.setValue(direction > 0 ? width : -width);
+      Animated.timing(bannerTranslation, { toValue: 0, duration: 260, useNativeDriver: true }).start();
+    });
+  };
+
+  const bannerPanResponder = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
+    onPanResponderMove: (_, gesture) => bannerTranslation.setValue(gesture.dx),
+    onPanResponderRelease: (_, gesture) => {
+      if (Math.abs(gesture.dx) > bannerWidthRef.current * 0.2) showBannerRef.current(gesture.dx < 0 ? 1 : -1);
+      else Animated.spring(bannerTranslation, { toValue: 0, useNativeDriver: true, speed: 22, bounciness: 4 }).start();
+    },
+    onPanResponderTerminate: () => Animated.spring(bannerTranslation, { toValue: 0, useNativeDriver: true }).start(),
+  })).current;
+
+  useEffect(() => {
+    if (homePicks.length < 2) return undefined;
+    const timer = setInterval(() => showBannerRef.current(1), 5000);
+    return () => clearInterval(timer);
+  }, [homePicks.length]);
+
+  const bannerItem = homePicks[bannerIndex % (homePicks.length || 1)];
+
+  function markWatchStatus(item, status) {
+    const next = { ...watchProgress, [item.title]: { ...item, status } };
+    setWatchProgress(next);
+    SecureStore.setItemAsync(`${watchProgressKeyPrefix}${user.id}`, JSON.stringify(next)).catch(() => {
+      Alert.alert('Não foi possível salvar', 'O progresso não foi salvo neste aparelho.');
+    });
+  }
+
+  function chooseWatchStatus(item) {
+    Alert.alert(item.title, 'Atualize seu acompanhamento:', [
+      { text: 'Continuar assistindo', onPress: () => markWatchStatus(item, 'inProgress') },
+      { text: 'Marcar como assistido', onPress: () => markWatchStatus(item, 'completed') },
+      ...(watchProgress[item.title] ? [{ text: 'Remover do histórico', style: 'destructive', onPress: () => {
+        const next = { ...watchProgress };
+        delete next[item.title];
+        setWatchProgress(next);
+        SecureStore.setItemAsync(`${watchProgressKeyPrefix}${user.id}`, JSON.stringify(next)).catch(() => {});
+      } }] : []),
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+  }
+
   async function toggleSaved(item) {
     const favoriteKey = `${item.kind}:${item.title}`;
     const wasSaved = saved.includes(favoriteKey);
@@ -152,14 +272,18 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
           </View>
         </View>
 
-        <View style={styles.feature}>
+        <Animated.View
+          {...bannerPanResponder.panHandlers}
+          onLayout={({ nativeEvent }) => { bannerWidthRef.current = nativeEvent.layout.width; }}
+          style={[styles.feature, { transform: [{ translateX: bannerTranslation }] }]}
+        >
           <View style={styles.featureGlow} />
           <View style={styles.featureText}>
-            <View style={styles.pill}><Text style={styles.pillText}>DESTAQUE DA SEMANA</Text></View>
-            <Text style={styles.featureTitle}>A lenda{ '\n' }das estrelas</Text>
-            <Text style={styles.featureDescription}>Uma jornada extraordinária espera por você.</Text>
-            <Pressable accessibilityRole="button" onPress={() => toggleSaved(catalog[0])} style={styles.featureButton}>
-              <Text style={styles.featureButtonText}>{saved.includes(`anime:${catalog[0].title}`) ? '✓  Na sua lista' : '＋  Adicionar à lista'}</Text>
+            <View style={styles.pill}><Text style={styles.pillText}>PARA DESCOBRIR</Text></View>
+            <Text numberOfLines={2} style={styles.featureTitle}>{bannerItem?.title || 'Novas histórias'}</Text>
+            <Text style={styles.featureDescription}>{bannerItem?.genre || 'Histórias escolhidas para você'}</Text>
+            <Pressable accessibilityRole="button" onPress={() => setTab('Buscar')} style={styles.featureButton}>
+              <Text style={styles.featureButtonText}>Ver mais  ›</Text>
             </Pressable>
           </View>
           <Svg style={styles.featureArt} width="170" height="220" viewBox="0 0 170 220" fill="none">
@@ -168,8 +292,14 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
             <Path d="M55 220c4-53 14-78 34-92 18 15 28 46 31 92H55Z" fill="#17172B" />
             <Path d="m77 151 12-28 13 28-13 17-12-17Z" fill="#F0A783" />
           </Svg>
+        </Animated.View>
+
+        <View accessible accessibilityLabel={`Banner ${bannerIndex + 1} de ${homePicks.length}`} style={styles.bannerDots}>
+          {homePicks.map((item, index) => <View key={`${item.title}:${index}`} style={[styles.bannerDot, index === bannerIndex && styles.bannerDotActive]} />)}
         </View>
 
+        {Object.values(watchProgress).some((item) => item.status === 'completed') ? <CatalogRail title="Histórico de assistidos" hint="Seus títulos assistidos" items={Object.values(watchProgress).filter((item) => item.status === 'completed')} onSelect={chooseWatchStatus} /> : null}
+        {Object.values(watchProgress).some((item) => item.status === 'inProgress') ? <CatalogRail title="Continuar assistindo" hint="Retome de onde parou" items={Object.values(watchProgress).filter((item) => item.status === 'inProgress')} onSelect={chooseWatchStatus} /> : null}
         <View style={styles.sectionHeading}>
           <View><Text style={styles.sectionTitle}>Explore por gênero</Text><Text style={styles.sectionHint}>Qual mundo combina com você?</Text></View>
         </View>
@@ -181,23 +311,7 @@ export default function MainScreen({ user, sessionToken, loading, onSaveAvatar, 
           ))}
         </ScrollView>
 
-        <View style={styles.sectionHeading}>
-          <View><Text style={styles.sectionTitle}>Para descobrir</Text><Text style={styles.sectionHint}>Histórias escolhidas para você</Text></View>
-          <Pressable accessibilityRole="button" onPress={() => setTab('Buscar')}><Text style={styles.seeAll}>Ver tudo  ›</Text></Pressable>
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cards}>
-          {homePicks.length ? homePicks.map((item) => (
-            <Pressable key={item.title} style={styles.pickCard} onPress={() => {
-              setSearch(item.title);
-              setSearchCategory('Tudo');
-              setTab('Buscar');
-            }}>
-              <Poster color={item.color} />
-              <Text style={styles.pickGenre}>{item.genre}</Text>
-              <Text style={styles.pickTitle}>{item.title}</Text>
-            </Pressable>
-          )) : <Text style={styles.sectionHint}>Nenhum anime encontrado neste gênero.</Text>}
-        </ScrollView>
+        {homeRows.map((row) => <CatalogRail key={row.title} {...row} onSelect={chooseWatchStatus} />)}
       </ScrollView> : tab === 'Perfil' ? <ProfileScreen user={user} loading={loading} onSaveAvatar={onSaveAvatar} onSignOut={onSignOut} /> : tab === 'Buscar' ? <ScrollView ref={searchScrollRef} contentContainerStyle={styles.subPage} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={styles.pageEyebrow}>DESCUBRA SEU PRÓXIMO MUNDO</Text>
         <Text style={styles.pageTitle}>Buscar animes</Text>
