@@ -38,7 +38,8 @@
       "expo-secure-store"
     ],
     "android": {
-      "package": "com.example.meumundo"
+      "package": "com.example.meumundo",
+      "softwareKeyboardLayoutMode": "resize"
     }
   }
 }

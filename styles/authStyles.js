@@ -91,6 +91,44 @@ const styles = StyleSheet.create({
     color: '#F9F7FC',
     fontSize: 13,
   },
+  passwordRules: {
+    marginTop: 9,
+    marginBottom: 3,
+    gap: 7,
+  },
+  passwordRuleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    minHeight: 19,
+  },
+  passwordRuleCheckbox: {
+    width: 17,
+    height: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#777586',
+    borderRadius: 4,
+    backgroundColor: '#11111A',
+  },
+  passwordRuleCheckboxChecked: {
+    borderColor: '#F6C96B',
+    backgroundColor: '#F6C96B',
+  },
+  passwordRuleCheck: {
+    color: '#292338',
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: '900',
+  },
+  passwordRuleText: {
+    color: '#A6A4B5',
+    fontSize: 10,
+  },
+  passwordRuleTextMet: {
+    color: '#D7D6EA',
+  },
   showPasswordButton: {
     alignSelf: 'flex-end',
     minHeight: 38,

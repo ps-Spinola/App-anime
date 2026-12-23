@@ -22,6 +22,10 @@ function createToken(userId, sessionId) {
   return jwt.sign({}, process.env.JWT_SECRET, { subject: String(userId), jwtid: sessionId, expiresIn: '12h' });
 }
 
+function duplicateEmailError() {
+  return Object.assign(new Error('Este e-mail já está cadastrado. Entre na sua conta ou use outro e-mail.'), { status: 409 });
+}
+
 async function register(body) {
   const firstName = typeof body.firstName === 'string' ? body.firstName.trim() : '';
   const lastName = typeof body.lastName === 'string' ? body.lastName.trim() : '';
@@ -29,7 +33,18 @@ async function register(body) {
   const password = typeof body.password === 'string' ? body.password : '';
   if (!firstName || firstName.length > 80 || !lastName || lastName.length > 80) throw Object.assign(new Error('Informe nome e sobrenome vÃ¡lidos.'), { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw Object.assign(new Error('Informe um e-mail vÃ¡lido.'), { status: 400 });
-  if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) throw Object.assign(new Error('A senha deve ter de 8 a 72 bytes.'), { status: 400 });
+  if (await users.findByEmail(email)) throw duplicateEmailError();
+  const meetsPasswordRequirements = password.length >= 8
+    && /[A-Z]/.test(password)
+    && /[a-z]/.test(password)
+    && /[0-9]/.test(password)
+    && /[^A-Za-z0-9\s]/.test(password);
+  if (!meetsPasswordRequirements) {
+    throw Object.assign(new Error('Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo.'), { status: 400 });
+  }
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    throw Object.assign(new Error('A senha não pode ultrapassar 72 bytes.'), { status: 400 });
+  }
 
   const passwordHash = await bcrypt.hash(password, 12);
   const connection = await pool.getConnection();
@@ -42,7 +57,7 @@ async function register(body) {
     return { token: createToken(userId, sessionId), user: publicUser(user) };
   } catch (error) {
     await connection.rollback();
-    if (error.code === 'ER_DUP_ENTRY') throw Object.assign(new Error('NÃ£o foi possÃ­vel criar a conta com esses dados.'), { status: 409 });
+    if (error.code === 'ER_DUP_ENTRY') throw duplicateEmailError();
     throw error;
   } finally {
     connection.release();

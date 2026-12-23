@@ -30,6 +30,13 @@ export default function AuthScreen({ error, loading, onClearError, onLogin, onRe
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [validationError, setValidationError] = useState('');
+  const passwordRequirements = [
+    { label: 'No mínimo 8 caracteres', met: password.length >= 8 },
+    { label: 'Uma letra maiúscula', met: /[A-Z]/.test(password) },
+    { label: 'Uma letra minúscula', met: /[a-z]/.test(password) },
+    { label: 'Um número', met: /[0-9]/.test(password) },
+    { label: 'Um caractere especial', met: /[^A-Za-z0-9\s]/.test(password) },
+  ];
 
   function changeMode(nextMode) {
     setMode(nextMode);
@@ -54,8 +61,8 @@ export default function AuthScreen({ error, loading, onClearError, onLogin, onRe
         setValidationError('Preencha seu nome e sobrenome.');
         return;
       }
-      if (password.length < 8) {
-        setValidationError('A senha precisa ter pelo menos 8 caracteres.');
+      if (!passwordRequirements.every((requirement) => requirement.met)) {
+        setValidationError('Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo.');
         return;
       }
       if (password !== confirmPassword) {
@@ -77,8 +84,17 @@ export default function AuthScreen({ error, loading, onClearError, onLogin, onRe
   const isRegistering = mode === 'register';
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 24 : 0}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        nestedScrollEnabled
+      >
         <View style={styles.brandBlock}>
           <Text style={styles.brand}>Animes World</Text>
           <Text style={styles.subtitle}>Entre para continuar sua jornada.</Text>
@@ -131,6 +147,16 @@ export default function AuthScreen({ error, loading, onClearError, onLogin, onRe
             autoComplete={isRegistering ? 'new-password' : 'current-password'}
             returnKeyType={isRegistering ? 'next' : 'done'}
           />
+          {isRegistering && <View style={styles.passwordRules}>
+            {passwordRequirements.map((requirement) => (
+              <View key={requirement.label} accessible accessibilityRole="checkbox" accessibilityState={{ checked: requirement.met }} style={styles.passwordRuleRow}>
+                <View style={[styles.passwordRuleCheckbox, requirement.met && styles.passwordRuleCheckboxChecked]}>
+                  {requirement.met ? <Text style={styles.passwordRuleCheck}>✓</Text> : null}
+                </View>
+                <Text style={[styles.passwordRuleText, requirement.met && styles.passwordRuleTextMet]}>{requirement.label}</Text>
+              </View>
+            ))}
+          </View>}
           {isRegistering && <AuthField
             label="Confirme a senha"
             value={confirmPassword}
