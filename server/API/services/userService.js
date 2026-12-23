@@ -1,6 +1,6 @@
-const bcrypt = require('bcryptjs');
+﻿const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const pool = require('../repositories/database');
+const pool = require('../repositories/connection');
 const users = require('../repositories/userRepository');
 const sessions = require('../repositories/sessionRepository');
 
@@ -27,8 +27,8 @@ async function register(body) {
   const lastName = typeof body.lastName === 'string' ? body.lastName.trim() : '';
   const email = normalizeEmail(body.email);
   const password = typeof body.password === 'string' ? body.password : '';
-  if (!firstName || firstName.length > 80 || !lastName || lastName.length > 80) throw Object.assign(new Error('Informe nome e sobrenome válidos.'), { status: 400 });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw Object.assign(new Error('Informe um e-mail válido.'), { status: 400 });
+  if (!firstName || firstName.length > 80 || !lastName || lastName.length > 80) throw Object.assign(new Error('Informe nome e sobrenome vÃ¡lidos.'), { status: 400 });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw Object.assign(new Error('Informe um e-mail vÃ¡lido.'), { status: 400 });
   if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) throw Object.assign(new Error('A senha deve ter de 8 a 72 bytes.'), { status: 400 });
 
   const passwordHash = await bcrypt.hash(password, 12);
@@ -42,7 +42,7 @@ async function register(body) {
     return { token: createToken(userId, sessionId), user: publicUser(user) };
   } catch (error) {
     await connection.rollback();
-    if (error.code === 'ER_DUP_ENTRY') throw Object.assign(new Error('Não foi possível criar a conta com esses dados.'), { status: 409 });
+    if (error.code === 'ER_DUP_ENTRY') throw Object.assign(new Error('NÃ£o foi possÃ­vel criar a conta com esses dados.'), { status: 409 });
     throw error;
   } finally {
     connection.release();
@@ -52,7 +52,7 @@ async function register(body) {
 async function login(body) {
   const user = await users.findByEmail(normalizeEmail(body.email));
   const matches = user ? await bcrypt.compare(typeof body.password === 'string' ? body.password : '', user.password_hash) : false;
-  if (!matches) throw Object.assign(new Error('E-mail ou senha inválidos.'), { status: 401 });
+  if (!matches) throw Object.assign(new Error('E-mail ou senha invÃ¡lidos.'), { status: 401 });
   const sessionId = await sessions.create(user.id);
   return { token: createToken(user.id, sessionId), user: publicUser(user) };
 }
@@ -60,9 +60,9 @@ async function login(body) {
 async function authenticate(token) {
   let payload;
   try { payload = jwt.verify(token, process.env.JWT_SECRET); }
-  catch { throw Object.assign(new Error('Sessão inválida. Entre novamente.'), { status: 401 }); }
+  catch { throw Object.assign(new Error('SessÃ£o invÃ¡lida. Entre novamente.'), { status: 401 }); }
   const row = await sessions.findActive(payload.sub, payload.jti);
-  if (!row) throw Object.assign(new Error('Sessão inválida. Entre novamente.'), { status: 401 });
+  if (!row) throw Object.assign(new Error('SessÃ£o invÃ¡lida. Entre novamente.'), { status: 401 });
   return { row, sessionId: row.session_id };
 }
 

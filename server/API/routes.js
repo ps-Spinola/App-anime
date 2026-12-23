@@ -1,6 +1,5 @@
-const express = require('express');
-const jwt = require('jsonwebtoken');
-const sessions = require('./repositories/sessionRepository');
+﻿const express = require('express');
+const userService = require('./services/userService');
 const auth = require('./controllers/authController');
 const profile = require('./controllers/profileController');
 
@@ -9,16 +8,14 @@ const router = express.Router();
 async function requireAuth(req, res, next) {
   const authorization = req.get('authorization') || '';
   const [scheme, token] = authorization.split(' ');
-  if (scheme !== 'Bearer' || !token) return res.status(401).json({ message: 'Sessão inválida. Entre novamente.' });
+  if (scheme !== 'Bearer' || !token) return res.status(401).json({ message: 'SessÃ£o invÃ¡lida. Entre novamente.' });
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const active = await sessions.findActive(payload.sub, payload.jti);
-    if (!active) return res.status(401).json({ message: 'Sessão inválida. Entre novamente.' });
-    req.user = active;
-    req.sessionId = active.session_id;
+    const session = await userService.authenticate(token);
+    req.user = session.row;
+    req.sessionId = session.sessionId;
     return next();
   } catch (error) {
-    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') return res.status(401).json({ message: 'Sessão inválida. Entre novamente.' });
+    if (error.status === 401) return res.status(401).json({ message: error.message });
     return next(error);
   }
 }

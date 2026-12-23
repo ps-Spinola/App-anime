@@ -80,7 +80,6 @@ export default function AuthScreen({ error, loading, onClearError, onLogin, onRe
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.brandBlock}>
-          <View style={styles.brandMark}><Text style={styles.brandMarkText}>A</Text></View>
           <Text style={styles.brand}>Animes World</Text>
           <Text style={styles.subtitle}>Entre para continuar sua jornada.</Text>
         </View>

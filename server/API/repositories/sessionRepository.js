@@ -1,5 +1,5 @@
-const { randomUUID } = require('node:crypto');
-const pool = require('./database');
+﻿const { randomUUID } = require('node:crypto');
+const pool = require('./connection');
 
 async function create(userId, executor = pool) {
   const sessionId = randomUUID();

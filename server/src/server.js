@@ -1,6 +1,10 @@
-require('dotenv').config();
+﻿const path = require('node:path');
+const dotenv = require('dotenv');
 
-const pool = require('../API/repositories/database');
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../.env.teste') });
+
+const pool = require('../API/repositories/connection');
 const sessions = require('../API/repositories/sessionRepository');
 const { createApi } = require('../API/api');
 
@@ -12,6 +16,7 @@ if (!jwtSecret || jwtSecret.length < 32) throw new Error('JWT_SECRET must contai
 
 async function startServer() {
   await pool.query('SELECT 1');
+  console.log('MySQL conectado com sucesso.');
   await sessions.removeExpired();
   createApi().listen(port, host, () => console.log(`Animes World API listening on http://${host}:${port}`));
 }

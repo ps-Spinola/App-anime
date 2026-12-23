@@ -15,20 +15,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
   },
-  brandMark: {
-    width: 54,
-    height: 54,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 18,
-    backgroundColor: '#F6C96B',
-    marginBottom: 12,
-  },
-  brandMarkText: {
-    color: '#292338',
-    fontSize: 27,
-    fontWeight: '900',
-  },
   brand: {
     color: '#F9F7FC',
     fontSize: 25,

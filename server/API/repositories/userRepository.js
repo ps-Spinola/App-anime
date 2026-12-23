@@ -1,4 +1,4 @@
-const pool = require('./database');
+﻿const pool = require('./connection');
 
 async function findByEmail(email) {
   const [rows] = await pool.execute(
