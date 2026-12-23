@@ -7,10 +7,10 @@ const router = express.Router();
 
 async function requireAuth(req, res, next) {
   const authorization = req.get('authorization') || '';
-  const [scheme, token] = authorization.split(' ');
-  if (scheme !== 'Bearer' || !token) return res.status(401).json({ message: 'SessÃ£o invÃ¡lida. Entre novamente.' });
+  const match = /^Bearer\s+([^\s]+)$/i.exec(authorization);
+  if (!match || match[1].length > 4096) return res.status(401).json({ message: 'SessÃ£o invÃ¡lida. Entre novamente.' });
   try {
-    const session = await userService.authenticate(token);
+    const session = await userService.authenticate(match[1]);
     req.user = session.row;
     req.sessionId = session.sessionId;
     return next();
@@ -21,7 +21,7 @@ async function requireAuth(req, res, next) {
 }
 
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
-router.post('/auth/register', auth.register);
+router.post('/auth/register', auth.rateLimitRegister, auth.register);
 router.post('/auth/login', auth.rateLimitLogin, auth.login);
 router.delete('/auth/session', requireAuth, auth.logout);
 router.get('/profile', requireAuth, profile.getProfile);

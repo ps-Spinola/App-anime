@@ -49,3 +49,17 @@ As senhas são armazenadas como hash bcrypt. Os tokens duram 12 horas e são rev
 - `API/services/`: valida e executa as regras do app
 - `API/repositories/`: concentra as consultas MySQL de usuários, sessões e favoritos
 - `src/server.js`: carrega as variáveis locais, confere o banco e inicia o servidor
+
+## Proteções de segurança
+
+- O servidor não libera CORS para qualquer origem; o app nativo não depende de CORS.
+- Respostas da API usam cabeçalhos defensivos e `Cache-Control: no-store`.
+- O acesso é limitado por `API_ALLOWED_CIDRS`; inclua apenas loopback e a sub-rede privada usada pelo telefone.
+- Login aceita até 10 tentativas por IP a cada 15 minutos; cadastro aceita até 5 por hora. O limite fica em memória e é adequado ao servidor local de processo único.
+- Senhas são verificadas com bcrypt, têm limite de 72 bytes e não são devolvidas pela API. Contas inexistentes também passam por uma comparação bcrypt para reduzir diferenças de tempo no login.
+- Tokens JWT usam HS256, expiram em 12 horas e dependem de sessão ativa no MySQL. Sair revoga a sessão.
+- Erros internos não devolvem detalhes do banco. O log registra apenas método, rota e status, sem corpo, senha ou token.
+- Use no MySQL uma conta da API com permissões somente para o banco do app; não use `root`.
+- A configuração local sem certificados usa HTTP e deve ficar restrita a uma rede privada confiável. HTTP não cifra o tráfego do telefone até o computador.
+- Em produção, `NODE_ENV=production` exige TLS. Configure `TLS_CERT_PATH` e `TLS_KEY_PATH` para um certificado confiável e use uma URL `https://` no app.
+- Mantenha `.env`, `.env.teste`, certificados e chaves fora do Git. Use criptografia de disco no computador que armazena o MySQL.

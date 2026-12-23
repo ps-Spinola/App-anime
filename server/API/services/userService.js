@@ -4,6 +4,8 @@ const pool = require('../repositories/connection');
 const users = require('../repositories/userRepository');
 const sessions = require('../repositories/sessionRepository');
 
+const dummyPasswordHash = bcrypt.hashSync('not-a-valid-animes-world-account-password', 12);
+
 function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
@@ -19,7 +21,12 @@ function publicUser(row) {
 }
 
 function createToken(userId, sessionId) {
-  return jwt.sign({}, process.env.JWT_SECRET, { subject: String(userId), jwtid: sessionId, expiresIn: '12h' });
+  return jwt.sign({}, process.env.JWT_SECRET, {
+    subject: String(userId),
+    jwtid: sessionId,
+    expiresIn: '12h',
+    algorithm: 'HS256',
+  });
 }
 
 function duplicateEmailError() {
@@ -66,15 +73,19 @@ async function register(body) {
 
 async function login(body) {
   const user = await users.findByEmail(normalizeEmail(body.email));
-  const matches = user ? await bcrypt.compare(typeof body.password === 'string' ? body.password : '', user.password_hash) : false;
-  if (!matches) throw Object.assign(new Error('E-mail ou senha invÃ¡lidos.'), { status: 401 });
+  const password = typeof body.password === 'string' ? body.password : '';
+  const passwordFitsBcrypt = Buffer.byteLength(password, 'utf8') <= 72;
+  const comparisonHash = user && passwordFitsBcrypt ? user.password_hash : dummyPasswordHash;
+  const comparisonPassword = passwordFitsBcrypt ? password : 'invalid-password-length';
+  const matches = await bcrypt.compare(comparisonPassword, comparisonHash);
+  if (!user || !passwordFitsBcrypt || !matches) throw Object.assign(new Error('E-mail ou senha invÃ¡lidos.'), { status: 401 });
   const sessionId = await sessions.create(user.id);
   return { token: createToken(user.id, sessionId), user: publicUser(user) };
 }
 
 async function authenticate(token) {
   let payload;
-  try { payload = jwt.verify(token, process.env.JWT_SECRET); }
+  try { payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }); }
   catch { throw Object.assign(new Error('SessÃ£o invÃ¡lida. Entre novamente.'), { status: 401 }); }
   const row = await sessions.findActive(payload.sub, payload.jti);
   if (!row) throw Object.assign(new Error('SessÃ£o invÃ¡lida. Entre novamente.'), { status: 401 });

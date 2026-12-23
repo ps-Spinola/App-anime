@@ -2,22 +2,54 @@ const users = require('../services/userService');
 const sessions = require('../repositories/sessionRepository');
 
 const loginAttempts = new Map();
+const registrationAttempts = new Map();
 
-function rateLimitLogin(req, res, next) {
-  const now = Date.now();
-  const windowMs = 15 * 60 * 1000;
-  const ip = req.ip || 'unknown';
-  const current = loginAttempts.get(ip);
-  const attempt = !current || now - current.startedAt >= windowMs ? { startedAt: now, count: 0 } : current;
-  if (attempt.count >= 10) {
-    res.set('Retry-After', '900');
-    return res.status(429).json({ message: 'Muitas tentativas. Aguarde alguns minutos e tente novamente.' });
-  }
-  attempt.count += 1;
-  loginAttempts.set(ip, attempt);
-  if (loginAttempts.size > 1000) for (const [address, entry] of loginAttempts) if (now - entry.startedAt >= windowMs) loginAttempts.delete(address);
-  return next();
+function createRateLimiter(store, limit, windowMs, message) {
+  return (req, res, next) => {
+    const now = Date.now();
+    const ip = req.ip || 'unknown';
+    const current = store.get(ip);
+    if (!current && store.size >= 2000) {
+      for (const [address, entry] of store) {
+        if (now - entry.startedAt >= windowMs) store.delete(address);
+      }
+      if (store.size >= 2000) {
+        return res.status(503).json({ message: 'Serviço temporariamente ocupado. Tente novamente em alguns minutos.' });
+      }
+    }
+    const attempt = !current || now - current.startedAt >= windowMs
+      ? { startedAt: now, count: 0 }
+      : current;
+
+    if (attempt.count >= limit) {
+      const retryAfter = Math.max(1, Math.ceil((windowMs - (now - attempt.startedAt)) / 1000));
+      res.set('Retry-After', String(retryAfter));
+      return res.status(429).json({ message });
+    }
+
+    attempt.count += 1;
+    store.set(ip, attempt);
+    if (store.size > 1000) {
+      for (const [address, entry] of store) {
+        if (now - entry.startedAt >= windowMs) store.delete(address);
+      }
+    }
+    return next();
+  };
 }
+
+const rateLimitLogin = createRateLimiter(
+  loginAttempts,
+  10,
+  15 * 60 * 1000,
+  'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
+);
+const rateLimitRegister = createRateLimiter(
+  registrationAttempts,
+  5,
+  60 * 60 * 1000,
+  'Muitas tentativas de cadastro. Aguarde uma hora e tente novamente.',
+);
 
 async function register(req, res, next) {
   try { return res.status(201).json(await users.register(req.body || {})); }
@@ -37,4 +69,4 @@ async function logout(req, res, next) {
   catch (error) { return next(error); }
 }
 
-module.exports = { register, login, logout, rateLimitLogin };
+module.exports = { register, login, logout, rateLimitLogin, rateLimitRegister };
