@@ -12,8 +12,7 @@ async function create(userId, executor = pool) {
 
 async function findActive(userId, sessionId) {
   const [rows] = await pool.execute(
-    `SELECT users.id, users.first_name, users.last_name, users.email,
-            users.avatar_mime_type, users.avatar_data, sessions.id AS session_id
+    `SELECT users.id, sessions.id AS session_id
      FROM users INNER JOIN sessions ON sessions.user_id = users.id
      WHERE users.id = ? AND sessions.id = ? AND sessions.expires_at > UTC_TIMESTAMP()`,
     [userId, sessionId],

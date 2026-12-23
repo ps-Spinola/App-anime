@@ -3,6 +3,8 @@ const favorites = require('../repositories/favoriteRepository');
 
 const maximumAvatarBytes = 1024 * 1024;
 
+async function getProfile(userId) { return users.findPublicById(userId); }
+
 function imageMatchesMimeType(data, mimeType) {
   if (mimeType === 'image/jpeg') return data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
   if (mimeType === 'image/png') return data.length >= 8 && data.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
@@ -32,4 +34,4 @@ function validateFavorite(body) {
 async function addFavorite(userId, body) { const item = validateFavorite(body); await favorites.add(userId, item.kind, item.title); }
 async function removeFavorite(userId, body) { const item = validateFavorite(body); await favorites.remove(userId, item.kind, item.title); }
 
-module.exports = { saveAvatar, clearAvatar, listFavorites, addFavorite, removeFavorite };
+module.exports = { getProfile, saveAvatar, clearAvatar, listFavorites, addFavorite, removeFavorite };

@@ -1,7 +1,10 @@
 const authService = require('../services/userService');
 const profile = require('../services/profileService');
 
-function getProfile(req, res) { return res.json({ user: authService.publicUser(req.user) }); }
+async function getProfile(req, res, next) {
+  try { return res.json({ user: authService.publicUser(await profile.getProfile(req.user.id)) }); }
+  catch (error) { return next(error); }
+}
 async function saveAvatar(req, res, next) {
   try { return res.json({ user: authService.publicUser(await profile.saveAvatar(req.user.id, req.body || {})) }); }
   catch (error) { return next(error); }
